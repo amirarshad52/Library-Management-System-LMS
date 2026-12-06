@@ -1,0 +1,476 @@
+﻿@model Model.ViewModels.BookDetailsViewModel
+
+@using System
+
+@{
+    ViewData["Title"] = "Book Details";
+}
+
+<style>
+    .book-details-page {
+        background: #f5f8f6;
+        min-height: 75vh;
+        padding: 45px 0 70px;
+    }
+
+    .details-main {
+        background: #fff;
+        border: 1px solid #e3eae5;
+        border-radius: 16px;
+        padding: 32px;
+        box-shadow: 0 8px 28px rgba(16, 45, 38, .06);
+    }
+
+    .details-heading {
+        color: #173f35;
+        font-size: 25px;
+        font-weight: 800;
+        margin-bottom: 28px;
+        padding-bottom: 17px;
+        border-bottom: 2px solid #c49a58;
+    }
+
+    .details-cover {
+        min-height: 340px;
+        background: #f0f4f1;
+        border: 1px solid #e2eae4;
+        border-radius: 12px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 25px;
+    }
+
+        .details-cover img {
+            max-width: 100%;
+            max-height: 390px;
+            object-fit: contain;
+            border-radius: 5px;
+            box-shadow: 0 8px 20px rgba(16, 45, 38, .14);
+        }
+
+    .cover-placeholder {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        color: #718078;
+        text-align: center;
+    }
+
+        .cover-placeholder i {
+            font-size: 65px;
+            color: #c49a58;
+            margin-bottom: 12px;
+        }
+
+    .details-information {
+        padding: 12px 10px;
+    }
+
+    .details-label {
+        display: inline-block;
+        background: #edf4ef;
+        color: #173f35;
+        padding: 7px 14px;
+        border-radius: 30px;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1px;
+        margin-bottom: 16px;
+    }
+
+    .details-information h1 {
+        color: #173f35;
+        font-size: 30px;
+        font-weight: 800;
+        line-height: 1.4;
+        margin-bottom: 10px;
+    }
+
+    .details-author {
+        color: #a77c3e;
+        font-size: 15px;
+        font-weight: 700;
+        margin-bottom: 20px;
+    }
+
+    .details-isbn,
+    .details-publisher {
+        color: #64736a;
+        font-size: 13px;
+        margin-bottom: 12px;
+        overflow-wrap: anywhere;
+    }
+
+    .details-description-title {
+        color: #173f35;
+        font-size: 17px;
+        font-weight: 750;
+        margin: 22px 0 9px;
+    }
+
+    .details-description {
+        color: #64736a;
+        font-size: 14px;
+        line-height: 1.9;
+        white-space: pre-line;
+    }
+
+    .details-section-title {
+        color: #173f35;
+        font-size: 22px;
+        font-weight: 800;
+        margin: 35px 0 20px;
+    }
+
+    .summary-box {
+        height: 100%;
+        background: #fff;
+        border: 1px solid #e3eae5;
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 3px 12px rgba(16, 45, 38, .03);
+    }
+
+        .summary-box span {
+            display: block;
+            color: #718078;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 9px;
+        }
+
+        .summary-box strong {
+            color: #173f35;
+            font-size: 27px;
+            font-weight: 800;
+        }
+
+        .summary-box.available {
+            background: #eff7f0;
+            border-color: #d7e9d9;
+        }
+
+            .summary-box.available strong,
+            .available-text {
+                color: #218044 !important;
+            }
+
+        .summary-box.issued strong,
+        .issued-text {
+            color: #b7791f !important;
+        }
+
+        .summary-box.maintenance strong,
+        .maintenance-text {
+            color: #64748b !important;
+        }
+
+    .library-card {
+        background: #fff;
+        border: 1px solid #e3eae5;
+        border-radius: 13px;
+        padding: 22px;
+        margin-bottom: 16px;
+        box-shadow: 0 3px 12px rgba(16, 45, 38, .03);
+    }
+
+        .library-card h3 {
+            color: #173f35;
+            font-size: 17px;
+            font-weight: 750;
+            margin-bottom: 15px;
+        }
+
+            .library-card h3 i {
+                color: #c49a58;
+                margin-right: 7px;
+            }
+
+    .library-table {
+        width: 100%;
+        margin: 0;
+    }
+
+        .library-table th {
+            color: #718078;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 12px 8px;
+            border-bottom: 1px solid #e5ebe6;
+            white-space: nowrap;
+        }
+
+        .library-table td {
+            color: #33483d;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 14px 8px;
+            border-bottom: 1px solid #f0f3f0;
+        }
+
+        .library-table tr:last-child td {
+            border-bottom: none;
+        }
+
+    .no-copies {
+        background: #fff;
+        border: 1px dashed #bdcfc2;
+        border-radius: 12px;
+        padding: 30px;
+        color: #718078;
+        text-align: center;
+    }
+
+        .no-copies i {
+            display: block;
+            font-size: 32px;
+            color: #c49a58;
+            margin-bottom: 10px;
+        }
+
+    .success-message {
+        background: #edf7ef;
+        border: 1px solid #d2e8d6;
+        color: #24663a;
+        border-radius: 9px;
+        padding: 13px 17px;
+        margin-bottom: 20px;
+    }
+
+    @@media (max-width: 767px) {
+        .book-details-page {
+            padding: 25px 0 45px;
+        }
+
+        .details-main {
+            padding: 18px;
+        }
+
+        .details-heading {
+            font-size: 22px;
+        }
+
+        .details-cover {
+            min-height: 260px;
+            margin-bottom: 20px;
+        }
+
+        .details-information {
+            padding: 12px 0;
+        }
+
+            .details-information h1 {
+                font-size: 24px;
+            }
+
+        .library-card {
+            padding: 15px;
+        }
+
+        .library-table th,
+        .library-table td {
+            font-size: 11px;
+            padding: 10px 5px;
+        }
+    }
+</style>
+
+<section class="book-details-page">
+
+    <div class="container">
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="success-message">
+                <i class="bi bi-check-circle-fill me-2"></i>
+                @TempData["SuccessMessage"]
+            </div>
+        }
+
+        <div class="details-main">
+
+            <h2 class="details-heading">
+                <i class="bi bi-book-half me-2"></i>
+                Book Details
+            </h2>
+
+            <div class="row align-items-center">
+
+                <!-- Book Cover -->
+                <div class="col-md-5">
+
+                    <div class="details-cover">
+
+                        @if (!string.IsNullOrWhiteSpace(Model.CoverImagePath))
+                        {
+                            <img src="@Model.CoverImagePath"
+                                 alt="@Model.Title" />
+                        }
+                        else
+                        {
+                            <div class="cover-placeholder">
+                                <i class="bi bi-book"></i>
+                                <span>Book cover not available</span>
+                            </div>
+                        }
+
+                    </div>
+
+                </div>
+
+                <!-- Book Information -->
+                <div class="col-md-7">
+
+                    <div class="details-information">
+
+                        <span class="details-label">
+                            BOOK INFORMATION
+                        </span>
+
+                        <h1>@Model.Title</h1>
+
+                        <p class="details-author">
+                            By @(string.IsNullOrWhiteSpace(Model.Author)
+                                                            ? "Unknown Author"
+                                                            : Model.Author)
+                        </p>
+
+                        <p class="details-isbn">
+                            <strong>ISBN:</strong>
+                            @(string.IsNullOrWhiteSpace(Model.Isbn)
+                                ? "Not available"
+                                : Model.Isbn)
+                        </p>
+
+                        <p class="details-publisher">
+                            <strong>Publisher:</strong>
+                            @(string.IsNullOrWhiteSpace(Model.Publisher)
+                                ? "Not available"
+                                : Model.Publisher)
+                        </p>
+
+                        <h2 class="details-description-title">
+                            About This Book
+                        </h2>
+
+                        <p class="details-description">
+                            @(string.IsNullOrWhiteSpace(Model.Description)
+                                ? "No description is available for this book."
+                                : Model.Description)
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Overall Copy Summary -->
+        <h2 class="details-section-title">
+            <i class="bi bi-collection me-2"></i>
+            Book Copy Summary
+        </h2>
+
+        <div class="row">
+
+            <div class="col-6 col-lg-3 mb-3">
+                <div class="summary-box">
+                    <span>Total Copies</span>
+                    <strong>@Model.TotalCopies</strong>
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-3 mb-3">
+                <div class="summary-box available">
+                    <span>Available Copies</span>
+                    <strong>@Model.AvailableCopies</strong>
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-3 mb-3">
+                <div class="summary-box issued">
+                    <span>Issued Copies</span>
+                    <strong>@Model.IssuedCopies</strong>
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-3 mb-3">
+                <div class="summary-box maintenance">
+                    <span>Maintenance</span>
+                    <strong>@Model.MaintenanceCopies</strong>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Library-wise Availability -->
+        <h2 class="details-section-title">
+            <i class="bi bi-building me-2"></i>
+            Library Availability
+        </h2>
+
+        @if (Model.LibraryAvailability != null &&
+             Model.LibraryAvailability.Any())
+        {
+            foreach (var library in Model.LibraryAvailability)
+            {
+                <div class="library-card">
+
+                    <h3>
+                        <i class="bi bi-building"></i>
+                        @library.LibraryName
+                    </h3>
+
+                    <div class="table-responsive">
+
+                        <table class="library-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Total Copies</th>
+                                    <th>Available</th>
+                                    <th>Issued</th>
+                                    <th>Maintenance</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                <tr>
+                                    <td>@library.TotalCopies</td>
+
+                                    <td class="available-text">
+                                        @library.AvailableCopies
+                                    </td>
+
+                                    <td class="issued-text">
+                                        @library.IssuedCopies
+                                    </td>
+
+                                    <td class="maintenance-text">
+                                        @library.MaintenanceCopies
+                                    </td>
+                                </tr>
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+            }
+        }
+        else
+        {
+            <div class="no-copies">
+                <i class="bi bi-info-circle"></i>
+                No physical copies of this book have been added to any library yet.
+            </div>
+        }
+
+    </div>
+
+</section>

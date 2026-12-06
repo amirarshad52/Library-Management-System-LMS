@@ -1,0 +1,164 @@
+﻿@model IEnumerable<Model.ViewModels.BookListItemViewModel>
+
+@{
+    ViewData["Title"] = "Books Catalogue";
+}
+
+<style>
+    .lm-page {
+        max-width: 1450px;
+        margin: auto;
+    }
+
+    .lm-heading {
+        color: #173f35;
+        font-weight: 750;
+    }
+
+    .lm-card {
+        background: white;
+        border: 1px solid #e8eee9;
+        border-radius: 13px;
+        padding: 20px;
+        box-shadow: 0 4px 15px rgba(20,55,43,.04);
+    }
+
+    .lm-table {
+        width: 100%;
+        min-width: 850px;
+        border-collapse: collapse;
+    }
+
+        .lm-table th {
+            background: #f3f6f3;
+            color: #52645a;
+            font-size: 12px;
+            padding: 14px;
+            text-align: left;
+        }
+
+        .lm-table td {
+            padding: 13px 14px;
+            border-bottom: 1px solid #edf1ee;
+            font-size: 13px;
+            color: #52645a;
+        }
+
+        .lm-table tr:last-child td {
+            border-bottom: 0;
+        }
+
+    .lm-book-title {
+        color: #173f35;
+        font-weight: 700;
+    }
+
+    .lm-search {
+        border: 1px solid #dce5df;
+        border-radius: 8px;
+        padding: 10px 13px;
+        min-width: 240px;
+    }
+
+    .lm-btn {
+        background: #173f35;
+        color: white;
+        border: 0;
+        border-radius: 8px;
+        padding: 10px 17px;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+        .lm-btn:hover {
+            background: #102d26;
+            color: white;
+        }
+
+    .lm-cover {
+        width: 45px;
+        height: 58px;
+        object-fit: cover;
+        border-radius: 5px;
+        background: #edf2ee;
+    }
+</style>
+
+<div class="container-fluid py-4 lm-page">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <h2 class="lm-heading">Books Catalogue</h2>
+            <p class="text-muted mb-0">Browse the available book catalogue.</p>
+        </div>
+        <a asp-controller="Books" asp-action="Create" class="lm-btn">
+            + Add Book
+        </a>
+    </div>
+
+    <div class="lm-card">
+        <form method="get" asp-controller="LibraryManager" asp-action="Books"
+              class="d-flex flex-wrap gap-2 mb-4">
+            <input class="lm-search" type="search" name="search"
+                   value="@Context.Request.Query["search"]"
+                   placeholder="Search title, author or ISBN..." />
+            <button class="lm-btn" type="submit">Search</button>
+            <a asp-action="Books" class="btn btn-outline-secondary">Clear</a>
+        </form>
+
+        <div class="table-responsive">
+            <table class="lm-table">
+                <thead>
+                    <tr>
+                        <th>Cover</th>
+                        <th>Book Title</th>
+                        <th>Author</th>
+                        <th>ISBN</th>
+                        <th>Publisher</th>
+                        <th>Total Copies</th>
+                        <th>Available</th>
+                        <th>Details</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var book in Model)
+                        {
+                            <tr>
+                                <td>
+                                    @if (!string.IsNullOrWhiteSpace(book.CoverImagePath))
+                                    {
+                                        <img src="@book.CoverImagePath" class="lm-cover" alt="Book cover" />
+                                    }
+                                    else
+                                    {
+                                        <span class="lm-cover d-inline-flex align-items-center justify-content-center">📚</span>
+                                    }
+                                </td>
+                                <td class="lm-book-title">@book.Title</td>
+                                <td>@book.Author</td>
+                                <td>@book.Isbn</td>
+                                <td>@book.Publisher</td>
+                                <td>@book.TotalCopies</td>
+                                <td>@book.AvailableCopies</td>
+                                <td>
+                                    <a asp-controller="Books" asp-action="Details"
+                                       asp-route-id="@book.BookId"
+                                       class="btn btn-sm btn-outline-success">View</a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="8" class="text-center py-5 text-muted">
+                                No books found.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

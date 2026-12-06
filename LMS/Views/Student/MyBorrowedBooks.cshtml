@@ -1,0 +1,101 @@
+﻿@model List<Model.ViewModels.StudentLoanItemViewModel>
+
+@{
+    ViewData["Title"] = ViewData["Title"] ?? "My Borrowed Books";
+}
+
+<div class="container-fluid py-4">
+
+    <div class="p-4 p-md-5 rounded-4 text-white mb-4"
+         style="background:linear-gradient(135deg,#183d2b,#34734c)">
+
+        <div class="small mb-2"
+             style="color:#dce9df;letter-spacing:1px">
+          
+        </div>
+
+        <h2 class="fw-bold">
+            My Borrowed Books
+        </h2>
+
+        <p class="mb-0" style="color:#e0eee4">
+            Your personal borrowing records.
+        </p>
+
+    </div>
+
+    <div class="lms-panel">
+
+        <div class="table-responsive">
+
+            <table class="table align-middle">
+
+                <thead>
+                    <tr>
+                        <th>Book</th>
+                        <th>Copy Code</th>
+                        <th>Library</th>
+                        <th>Issue Date</th>
+                        <th>Due Date</th>
+                        <th>Return Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @foreach (var x in Model)
+                    {
+                        <tr>
+
+                            <td>
+                                @x.BookTitle
+                            </td>
+
+                            <td>
+                                @x.CopyCode
+                            </td>
+
+                            <td>
+                                @x.LibraryName
+                            </td>
+
+                            <td>
+                                @x.IssueDate.ToString("dd MMM yyyy")
+                            </td>
+
+                            <td>
+                                @x.DueDate.ToString("dd MMM yyyy")
+                            </td>
+
+                            <td>
+                                @(x.ReturnDate?.ToString("dd MMM yyyy") ?? "—")
+                            </td>
+
+                            <td>
+                                <span class="badge @(x.Status == "Overdue" ? "bg-danger" : x.Status == "Returned" ? "bg-secondary" : "bg-success")">
+                                    @x.Status
+                                </span>
+                            </td>
+
+                        </tr>
+                    }
+
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center text-muted">
+                                No loan records found.
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>

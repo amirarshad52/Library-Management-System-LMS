@@ -1,0 +1,302 @@
+@{
+    ViewData["Title"] = "Privacy Policy";
+    Layout = "_Layout";
+}
+
+<section class="privacy-page">
+    <div class="privacy-header">
+        <div class="container">
+            <span class="privacy-eyebrow">LIBRARY MANAGEMENT SYSTEM</span>
+            <h1>Privacy Policy</h1>
+            <p>
+                This policy explains how the Library Management System (LMS)
+                handles account and library-related information.
+            </p>
+        </div>
+    </div>
+
+    <div class="container privacy-container">
+        <article class="privacy-card">
+            <p class="privacy-intro">
+                The LMS is designed to support university library services.
+                Information is used only for authentication, account management,
+                library operations and system security, in accordance with
+                university policies.
+            </p>
+
+            <section class="privacy-section">
+                <span class="privacy-number">01</span>
+                <div>
+                    <h2>Introduction</h2>
+                    <p>
+                        The Library Management System helps authorized Students,
+                        Staff and Administrators access library services. This
+                        Privacy Policy describes the categories of information
+                        that may be processed when using the LMS.
+                    </p>
+                </div>
+            </section>
+
+            <section class="privacy-section">
+                <span class="privacy-number">02</span>
+                <div>
+                    <h2>Information We Collect</h2>
+                    <p>
+                        The LMS may process information required to operate an
+                        account, such as the user's name, verified email address,
+                        Google account identifier, assigned system role and
+                        profile information maintained by the university.
+                        Library operations may also create borrowing and return
+                        records associated with a user.
+                    </p>
+                </div>
+            </section>
+
+            <section class="privacy-section">
+                <span class="privacy-number">03</span>
+                <div>
+                    <h2>Google Authentication</h2>
+                    <p>
+                        The LMS uses Google Sign-In for authentication and does
+                        not provide a separate LMS password-based login. Google
+                        is used to verify the user's identity and email address.
+                        The LMS does not receive or store the user's Google
+                        password.
+                    </p>
+                    <p>
+                        Students must use a Google-verified University of
+                        Lahore email address whose domain is exactly
+                        <strong>uol.edu.pk</strong> or ends with
+                        <strong>.uol.edu.pk</strong>. Staff and Admin users may
+                        use any Google-verified email address, subject to
+                        account authorization and the role assigned in the LMS.
+                    </p>
+                </div>
+            </section>
+
+            <section class="privacy-section">
+                <span class="privacy-number">04</span>
+                <div>
+                    <h2>Student, Staff and Admin Accounts</h2>
+                    <p>
+                        Account access is based on the role and account status
+                        maintained by the LMS. Students, Staff and Administrators
+                        are shown only the functions permitted for their assigned
+                        role. Administrative actions, including account and role
+                        management, are restricted to authorized personnel.
+                    </p>
+                    <p>
+                        Users should keep their Google accounts secure and
+                        contact the appropriate university library administrator
+                        if they believe their LMS account information is
+                        incorrect.
+                    </p>
+                </div>
+            </section>
+
+            <section class="privacy-section">
+                <span class="privacy-number">05</span>
+                <div>
+                    <h2>Library Borrowing Records</h2>
+                    <p>
+                        When a book copy is issued or returned, the LMS may
+                        maintain the associated student, book copy, issuing
+                        staff member, dates and transaction status. These records
+                        support library operations, borrowing history and
+                        administrative reporting.
+                    </p>
+                </div>
+            </section>
+
+            <section class="privacy-section">
+                <span class="privacy-number">06</span>
+                <div>
+                    <h2>Information Access and Security</h2>
+                    <p>
+                        Access to account details and library records is
+                        controlled through authentication, role-based
+                        authorization and account status checks. Reasonable
+                        technical and organizational measures should be used
+                        to protect information against unauthorized access,
+                        alteration or disclosure.
+                    </p>
+                    <p>
+                        No online system can guarantee absolute security.
+                        Users should sign out on shared devices and protect
+                        access to their Google accounts.
+                    </p>
+                </div>
+            </section>
+
+            <section class="privacy-section">
+                <span class="privacy-number">07</span>
+                <div>
+                    <h2>Use of Information</h2>
+                    <p>
+                        Information processed by the LMS is intended for
+                        authentication, account administration, library
+                        circulation, service improvement, security and
+                        authorized reporting. It should not be used for
+                        unrelated purposes or disclosed except where authorized
+                        by applicable university policy or law.
+                    </p>
+                </div>
+            </section>
+
+            <section class="privacy-section">
+                <span class="privacy-number">08</span>
+                <div>
+                    <h2>Contact Information and Policy Review</h2>
+                    <p>
+                        For questions about an LMS account or this policy,
+                        contact the University Library Administration through
+                        the university's approved support channel.
+                    </p>
+                    <p class="privacy-review-note">
+                        This policy text is a project draft and should be
+                        reviewed and approved by the University Library
+                        Administration before official publication.
+                    </p>
+                </div>
+            </section>
+        </article>
+    </div>
+</section>
+
+@section Styles {
+    <style>
+        .privacy-page {
+            min-height: 70vh;
+            padding-bottom: 80px;
+            background: #f5f7f4;
+        }
+
+        .privacy-header {
+            padding: 75px 0 65px;
+            color: #fff;
+            text-align: center;
+            background: linear-gradient(135deg, #102d26, #245747);
+        }
+
+        .privacy-eyebrow {
+            display: inline-block;
+            margin-bottom: 14px;
+            color: #e7c58d;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+
+        .privacy-header h1 {
+            margin-bottom: 14px;
+            font-size: clamp(34px, 5vw, 50px);
+            font-weight: 800;
+        }
+
+        .privacy-header p {
+            max-width: 700px;
+            margin: 0 auto;
+            color: #dce7e0;
+            font-size: 16px;
+            line-height: 1.8;
+        }
+
+        .privacy-container {
+            max-width: 1000px;
+            margin-top: -28px;
+        }
+
+        .privacy-card {
+            padding: 48px;
+            background: #fff;
+            border: 1px solid #e5ebe6;
+            border-radius: 14px;
+            box-shadow: 0 18px 45px rgba(16, 45, 38, .08);
+        }
+
+        .privacy-intro {
+            padding-bottom: 28px;
+            margin: 0 0 30px;
+            color: #52635a;
+            font-size: 16px;
+            line-height: 1.9;
+            border-bottom: 1px solid #e5ebe6;
+        }
+
+        .privacy-section {
+            display: grid;
+            grid-template-columns: 54px 1fr;
+            gap: 18px;
+            padding: 25px 0;
+            border-bottom: 1px solid #edf1ed;
+        }
+
+        .privacy-section:last-child {
+            border-bottom: 0;
+        }
+
+        .privacy-number {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 46px;
+            height: 46px;
+            color: #173f35;
+            background: #eaf1eb;
+            border-radius: 50%;
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        .privacy-section h2 {
+            margin: 2px 0 12px;
+            color: #173f35;
+            font-size: 21px;
+            font-weight: 800;
+        }
+
+        .privacy-section p {
+            margin: 0 0 10px;
+            color: #68786f;
+            font-size: 14px;
+            line-height: 1.9;
+        }
+
+        .privacy-section p:last-child {
+            margin-bottom: 0;
+        }
+
+        .privacy-review-note {
+            padding: 14px 16px;
+            color: #52635a !important;
+            background: #f5f8f4;
+            border-left: 3px solid #c49a58;
+            border-radius: 5px;
+        }
+
+        @@media (max-width: 767px) {
+            .privacy-header {
+                padding: 55px 15px 50px;
+            }
+
+            .privacy-card {
+                padding: 28px 22px;
+            }
+
+            .privacy-section {
+                grid-template-columns: 42px 1fr;
+                gap: 12px;
+            }
+
+            .privacy-number {
+                width: 38px;
+                height: 38px;
+                font-size: 12px;
+            }
+
+            .privacy-section h2 {
+                font-size: 18px;
+            }
+        }
+    </style>
+}

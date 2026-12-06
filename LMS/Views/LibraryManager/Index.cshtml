@@ -1,0 +1,833 @@
+﻿@using System.Text.Json
+@using System.Linq
+@using System.Collections.Generic
+
+@{
+    ViewData["Title"] = "Library Manager Dashboard";
+
+    // Dashboard summary values
+    var totalBooks = ViewBag.TotalBooks as int?;
+    var totalLibraries = ViewBag.TotalLibraries as int?;
+    var totalCopies = ViewBag.TotalCopies as int?;
+    var currentlyBorrowed = ViewBag.CurrentlyBorrowed as int?;
+
+    // Library-wise data
+    var libraries =
+        ViewBag.Libraries as IEnumerable<dynamic>
+        ?? Enumerable.Empty<dynamic>();
+
+    var hasLibraryData = (
+        from library in libraries
+        select library
+    ).Any();
+
+    var libraryNames = hasLibraryData
+        ? (
+            from library in libraries
+            select (string)library.LibraryName
+          ).ToArray()
+        : Array.Empty<string>();
+
+    var libraryBooks = hasLibraryData
+        ? (
+            from library in libraries
+            select (int)library.TotalBooks
+          ).ToArray()
+        : Array.Empty<int>();
+
+    var libraryCopies = hasLibraryData
+        ? (
+            from library in libraries
+            select (int)library.TotalCopies
+          ).ToArray()
+        : Array.Empty<int>();
+
+    var libraryBorrowed = hasLibraryData
+        ? (
+            from library in libraries
+            select (int)library.BorrowedBooks
+          ).ToArray()
+        : Array.Empty<int>();
+
+    var libraryReturned = hasLibraryData
+        ? (
+            from library in libraries
+            select (int)library.ReturnedBooks
+          ).ToArray()
+        : Array.Empty<int>();
+}
+
+@section Styles {
+    <style>
+        .main-dashboard {
+            max-width: 1500px;
+            margin: 0 auto;
+        }
+
+        .dashboard-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+            .dashboard-heading h1 {
+                color: #173f35;
+                font-size: 27px;
+                font-weight: 750;
+                margin-bottom: 6px;
+            }
+
+            .dashboard-heading p {
+                color: #78877f;
+                font-size: 13px;
+                margin-bottom: 0;
+            }
+
+        .dashboard-date {
+            background: #ffffff;
+            border: 1px solid #e5ece8;
+            border-radius: 10px;
+            padding: 10px 16px;
+            color: #40534a;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        /* WELCOME BANNER */
+
+        .welcome-banner {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(115deg, #173f35, #245747);
+            border-radius: 15px;
+            padding: 27px 30px;
+            margin-bottom: 25px;
+            color: #ffffff;
+            box-shadow: 0 7px 20px rgba(23, 63, 53, 0.12);
+        }
+
+            .welcome-banner h2 {
+                font-size: 22px;
+                font-weight: 700;
+                margin-bottom: 8px;
+            }
+
+            .welcome-banner p {
+                font-size: 13px;
+                color: #e1ebe5;
+                margin-bottom: 0;
+                max-width: 700px;
+                line-height: 1.7;
+            }
+
+            .welcome-banner::after {
+                content: "";
+                position: absolute;
+                width: 180px;
+                height: 180px;
+                border: 1px solid rgba(255,255,255,0.12);
+                border-radius: 50%;
+                right: 55px;
+                top: -75px;
+            }
+
+            .welcome-banner::before {
+                content: "";
+                position: absolute;
+                width: 120px;
+                height: 120px;
+                border: 1px solid rgba(255,255,255,0.12);
+                border-radius: 50%;
+                right: 15px;
+                bottom: -75px;
+            }
+
+        /* STATISTICS CARDS */
+
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+
+        .stat-card {
+            background: #ffffff;
+            border: 1px solid #e9eeeb;
+            border-radius: 13px;
+            padding: 20px;
+            min-height: 135px;
+            box-shadow: 0 4px 15px rgba(20, 55, 43, 0.035);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+            .stat-card:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 8px 20px rgba(20, 55, 43, 0.08);
+            }
+
+        .stat-card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .stat-card-label {
+            color: #718078;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .stat-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 39px;
+            height: 39px;
+            border-radius: 10px;
+            font-size: 19px;
+            background: #edf4ef;
+            color: #173f35;
+        }
+
+        .stat-card h3 {
+            color: #173f35;
+            font-size: 27px;
+            font-weight: 750;
+            margin: 0;
+        }
+
+        .stat-card small {
+            color: #91a098;
+            font-size: 11px;
+        }
+
+        /* SECTION HEADINGS */
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+            .section-heading h3 {
+                color: #173f35;
+                font-size: 17px;
+                font-weight: 700;
+                margin: 0;
+            }
+
+            .section-heading p {
+                color: #87948d;
+                font-size: 11px;
+                margin: 5px 0 0;
+            }
+
+        /* CHART CARDS */
+
+        .dashboard-chart-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+
+        .chart-card {
+            background: #ffffff;
+            border: 1px solid #e9eeeb;
+            border-radius: 13px;
+            padding: 20px;
+            min-width: 0;
+            box-shadow: 0 4px 15px rgba(20, 55, 43, 0.035);
+        }
+
+            .chart-card h4 {
+                color: #173f35;
+                font-size: 14px;
+                font-weight: 700;
+                margin-bottom: 5px;
+            }
+
+            .chart-card .chart-description {
+                color: #87948d;
+                font-size: 11px;
+                margin-bottom: 18px;
+            }
+
+        .chart-container {
+            position: relative;
+            height: 290px;
+            width: 100%;
+        }
+
+        .chart-empty {
+            min-height: 290px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: #87948d;
+            font-size: 13px;
+            padding: 20px;
+        }
+
+        /* LIBRARY TABLE */
+
+        .library-table-card {
+            background: #ffffff;
+            border: 1px solid #e9eeeb;
+            border-radius: 13px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(20, 55, 43, 0.035);
+            margin-bottom: 25px;
+        }
+
+        .library-table-wrapper {
+            overflow-x: auto;
+        }
+
+        .library-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 760px;
+        }
+
+            .library-table thead th {
+                background: #f5f7f4;
+                color: #52645a;
+                font-size: 11px;
+                font-weight: 700;
+                padding: 14px 13px;
+                text-align: left;
+                white-space: nowrap;
+                border-bottom: 1px solid #e7ece8;
+            }
+
+            .library-table tbody td {
+                color: #53645b;
+                font-size: 12px;
+                padding: 14px 13px;
+                border-bottom: 1px solid #edf1ee;
+                white-space: nowrap;
+            }
+
+            .library-table tbody tr:last-child td {
+                border-bottom: none;
+            }
+
+            .library-table tbody tr:hover {
+                background: #fafcfb;
+            }
+
+        .library-name {
+            color: #173f35 !important;
+            font-weight: 700;
+        }
+
+        .table-number {
+            font-weight: 700;
+            color: #40534a;
+        }
+
+        .empty-table {
+            text-align: center;
+            padding: 35px 15px !important;
+            color: #87948d !important;
+        }
+
+        /* RESPONSIVE DESIGN */
+
+        @@media (max-width: 1100px) {
+            .dashboard-stats {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @@media (max-width: 767px) {
+            .dashboard-chart-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .dashboard-heading h1 {
+                font-size: 23px;
+            }
+
+            .welcome-banner {
+                padding: 23px 20px;
+            }
+
+                .welcome-banner h2 {
+                    font-size: 19px;
+                }
+
+            .chart-container {
+                height: 260px;
+            }
+        }
+
+        @@media (max-width: 480px) {
+            .dashboard-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .stat-card {
+                min-height: 115px;
+            }
+        }
+    </style>
+}
+
+<div class="main-dashboard">
+
+    <!-- DASHBOARD HEADING -->
+
+    <div class="dashboard-heading">
+        <div>
+            <h1>Library Manager Dashboard</h1>
+            <p>Central overview of your library and their activities.</p>
+        </div>
+
+        <div class="dashboard-date">
+            @DateTime.Now.ToString("dd MMMM yyyy")
+        </div>
+    </div>
+
+    <!-- WELCOME BANNER -->
+
+    <section class="welcome-banner">
+        <h2>Welcome to LMS Administration</h2>
+
+        <p>
+            Manage libraries, monitor books and copies,
+            review borrowing activities and oversee the
+            complete Library Management System from one place.
+        </p>
+    </section>
+
+    <!-- SUMMARY STATISTICS -->
+
+    <section>
+        <div class="section-heading">
+            <div>
+                <h3>System Overview</h3>
+                <p>Combined statistics from all registered libraries.</p>
+            </div>
+        </div>
+
+        <div class="dashboard-stats">
+
+            <div class="stat-card">
+                <div class="stat-card-top">
+                    <span class="stat-card-label">Total Books</span>
+                    <span class="stat-icon">📚</span>
+                </div>
+
+                <h3>
+                    @(totalBooks.HasValue ? totalBooks.Value.ToString("N0") : "—")
+                </h3>
+
+                <small>Book titles across your library</small>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-top">
+                    <span class="stat-card-label">Total Libraries</span>
+                    <span class="stat-icon">🏛️</span>
+                </div>
+
+                <h3>
+                    @(totalLibraries.HasValue ? totalLibraries.Value.ToString("N0") : "—")
+                </h3>
+
+                <small>Registered libraries in the system</small>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-top">
+                    <span class="stat-card-label">Total Book Copies</span>
+                    <span class="stat-icon">📖</span>
+                </div>
+
+                <h3>
+                    @(totalCopies.HasValue ? totalCopies.Value.ToString("N0") : "—")
+                </h3>
+
+                <small>Physical copies across your library</small>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-top">
+                    <span class="stat-card-label">Currently Borrowed</span>
+                    <span class="stat-icon">📋</span>
+                </div>
+
+                <h3>
+                    @(currentlyBorrowed.HasValue ? currentlyBorrowed.Value.ToString("N0") : "—")
+                </h3>
+
+                <small>Copies with active loans</small>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- LIBRARY ANALYTICS -->
+
+    <section>
+        <div class="section-heading">
+            <div>
+                <h3>Library Analytics</h3>
+                <p>Compare books, copies, borrowing and returns by library.</p>
+            </div>
+        </div>
+
+        <div class="dashboard-chart-grid">
+
+            <div class="chart-card">
+                <h4>Books &amp; Copies by Library</h4>
+
+                <p class="chart-description">
+                    Comparison of book titles and physical copies.
+                </p>
+
+                @if (hasLibraryData)
+                {
+                    <div class="chart-container">
+                        <canvas id="libraryBooksChart"></canvas>
+                    </div>
+                }
+                else
+                {
+                    <div class="chart-empty">
+                        Library statistics will appear here
+                        once database integration is completed.
+                    </div>
+                }
+            </div>
+
+            <div class="chart-card">
+                <h4>Borrowed &amp; Returned by Library</h4>
+
+                <p class="chart-description">
+                    Comparison of borrowing and returned book copies.
+                </p>
+
+                @if (hasLibraryData)
+                {
+                    <div class="chart-container">
+                        <canvas id="libraryLoansChart"></canvas>
+                    </div>
+                }
+                else
+                {
+                    <div class="chart-empty">
+                        Borrowing and return statistics will appear here
+                        once database integration is completed.
+                    </div>
+                }
+            </div>
+
+        </div>
+    </section>
+
+    <!-- LIBRARY-WISE DETAILS -->
+
+    <section class="library-table-card">
+        <div class="section-heading">
+            <div>
+                <h3>Library-wise Overview</h3>
+                <p>Books, copies and borrowing activity for each library.</p>
+            </div>
+        </div>
+
+        <div class="library-table-wrapper">
+            <table class="library-table">
+                <thead>
+                    <tr>
+                        <th>Library Name</th>
+                        <th>Total Books</th>
+                        <th>Total Copies</th>
+                        <th>Borrowed</th>
+                        <th>Returned</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @if (hasLibraryData)
+                    {
+                        foreach (var library in libraries)
+                        {
+                            <tr>
+                                <td class="library-name">
+                                    @library.LibraryName
+                                </td>
+
+                                <td class="table-number">
+                                    @(((int)library.TotalBooks).ToString("N0"))
+                                </td>
+
+                                <td class="table-number">
+                                    @(((int)library.TotalCopies).ToString("N0"))
+                                </td>
+
+                                <td class="table-number">
+                                    @(((int)library.BorrowedBooks).ToString("N0"))
+                                </td>
+
+                                <td class="table-number">
+                                    @(((int)library.ReturnedBooks).ToString("N0"))
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="5" class="empty-table">
+                                No library statistics available yet.
+                                Data will appear after database integration.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+</div>
+
+@section Scripts {
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+    @if (hasLibraryData)
+    {
+        <script>
+            (() => {
+
+                "use strict";
+
+                // Chart.js CDN se load hota hai.
+                // type JSDoc use nahi karna.
+                // ts-ignore
+                 const ChartLib = Reflect.get(window, "Chart");
+
+                if (typeof ChartLib !== "function") {
+                    console.error("Chart.js could not be loaded.");
+                    return;
+                }
+
+                // LIBRARY DATA
+
+                const managerLibraryLabels =
+                    @Html.Raw(JsonSerializer.Serialize(libraryNames));
+
+                const managerLibraryBooks =
+                    @Html.Raw(JsonSerializer.Serialize(libraryBooks));
+
+                const managerLibraryCopies =
+                    @Html.Raw(JsonSerializer.Serialize(libraryCopies));
+
+                const managerLibraryBorrowed =
+                    @Html.Raw(JsonSerializer.Serialize(libraryBorrowed));
+
+                const managerLibraryReturned =
+                    @Html.Raw(JsonSerializer.Serialize(libraryReturned));
+
+
+                // BOOKS AND COPIES CHART
+
+                const managerBooksCanvas =
+                    document.getElementById("libraryBooksChart");
+
+                if (managerBooksCanvas) {
+
+                    const booksConfig = {
+
+                        type: "bar",
+
+                        data: {
+                            labels: managerLibraryLabels,
+
+                            datasets: [
+                                {
+                                    label: "Book Titles",
+                                    data: managerLibraryBooks,
+                                    backgroundColor: "#173f35",
+                                    borderRadius: 5,
+                                    maxBarThickness: 35
+                                },
+                                {
+                                    label: "Physical Copies",
+                                    data: managerLibraryCopies,
+                                    backgroundColor: "#a17b43",
+                                    borderRadius: 5,
+                                    maxBarThickness: 35
+                                }
+                            ]
+                        },
+
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+
+                            interaction: {
+                                intersect: false,
+                                mode: "index"
+                            },
+
+                            plugins: {
+                                legend: {
+                                    position: "bottom",
+                                    labels: {
+                                        usePointStyle: true,
+                                        boxWidth: 8,
+                                        padding: 18,
+                                        font: {
+                                            size: 11
+                                        }
+                                    }
+                                },
+
+                                tooltip: {
+                                    backgroundColor: "#173f35",
+                                    padding: 12
+                                }
+                            },
+
+                            scales: {
+                                x: {
+                                    grid: {
+                                        display: false
+                                    },
+                                    ticks: {
+                                        color: "#718078",
+                                        font: {
+                                            size: 10
+                                        }
+                                    }
+                                },
+
+                                y: {
+                                    beginAtZero: true,
+                                    ticks: {
+                                        precision: 0,
+                                        stepSize: 1,
+                                        color: "#718078"
+                                    },
+                                    grid: {
+                                        color: "#edf1ee"
+                                    }
+                                }
+                            }
+                        }
+                    };
+
+                    // ts-ignore
+                    new ChartLib(managerBooksCanvas, booksConfig);
+                }
+
+
+                // BORROWED AND RETURNED CHART
+
+                const managerLoansCanvas =
+                    document.getElementById("libraryLoansChart");
+
+                if (managerLoansCanvas) {
+
+                    const loansConfig = {
+
+                        type: "bar",
+
+                        data: {
+                            labels: managerLibraryLabels,
+
+                            datasets: [
+                                {
+                                    label: "Borrowed",
+                                    data: managerLibraryBorrowed,
+                                    backgroundColor: "#26965c",
+                                    borderRadius: 5,
+                                    maxBarThickness: 35
+                                },
+                                {
+                                    label: "Returned",
+                                    data: managerLibraryReturned,
+                                    backgroundColor: "#a17b43",
+                                    borderRadius: 5,
+                                    maxBarThickness: 35
+                                }
+                            ]
+                        },
+
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+
+                            interaction: {
+                                intersect: false,
+                                mode: "index"
+                            },
+
+                            plugins: {
+                                legend: {
+                                    position: "bottom",
+                                    labels: {
+                                        usePointStyle: true,
+                                        boxWidth: 8,
+                                        padding: 18,
+                                        font: {
+                                            size: 11
+                                        }
+                                    }
+                                },
+
+                                tooltip: {
+                                    backgroundColor: "#173f35",
+                                    padding: 12
+                                }
+                            },
+
+                            scales: {
+                                x: {
+                                    grid: {
+                                        display: false
+                                    },
+                                    ticks: {
+                                        color: "#718078",
+                                        font: {
+                                            size: 10
+                                        }
+                                    }
+                                },
+
+                                y: {
+                                    beginAtZero: true,
+                                    ticks: {
+                                        precision: 0,
+                                        stepSize: 1,
+                                        color: "#718078"
+                                    },
+                                    grid: {
+                                        color: "#edf1ee"
+                                    }
+                                }
+                            }
+                        }
+                    };
+
+                    // ts-ignore
+                    new ChartLib(managerLoansCanvas, loansConfig);
+                }
+
+            })();
+        </script>
+    }
+}

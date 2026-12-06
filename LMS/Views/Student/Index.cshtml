@@ -1,0 +1,149 @@
+﻿@model Model.ViewModels.StudentDashboardViewModel
+
+@{
+    ViewData["Title"] = "Student Dashboard";
+}
+
+<div class="container-fluid py-4">
+
+    <div class="p-4 p-md-5 rounded-4 text-white mb-4"
+         style="background:linear-gradient(135deg,#183d2b,#34734c)">
+
+        <div class="small mb-2"
+             style="color:#dce9df;letter-spacing:1px">
+            UNIVERSITY LIBRARY PORTAL
+        </div>
+
+        <h2 class="fw-bold">
+            Welcome, @Model.StudentName
+        </h2>
+
+        <p class="mb-0" style="color:#e0eee4">
+            Your borrowing activity and library account at a glance.
+        </p>
+
+    </div>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+
+            <div class="lms-panel">
+
+                <small>Active Loans</small>
+
+                <h2>
+                    @Model.ActiveLoans
+                </h2>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-4">
+
+            <div class="lms-panel">
+
+                <small>Overdue</small>
+
+                <h2 class="text-danger">
+                    @Model.OverdueLoans
+                </h2>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-4">
+
+            <div class="lms-panel">
+
+                <small>Total Loan Records</small>
+
+                <h2>
+                    @Model.TotalLoans
+                </h2>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="lms-panel">
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+
+            <h5 class="mb-0">
+                Recent Borrowing Activity
+            </h5>
+
+            <a asp-action="History" class="text-success">
+                View History
+            </a>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table align-middle">
+
+                <thead>
+                    <tr>
+                        <th>Book</th>
+                        <th>Copy</th>
+                        <th>Issue Date</th>
+                        <th>Due Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @foreach (var x in Model.RecentLoans)
+                    {
+                        <tr>
+
+                            <td>
+                                @x.BookTitle
+                            </td>
+
+                            <td>
+                                @x.CopyCode
+                            </td>
+
+                            <td>
+                                @x.IssueDate.ToString("dd MMM yyyy")
+                            </td>
+
+                            <td>
+                                @x.DueDate.ToString("dd MMM yyyy")
+                            </td>
+
+                            <td>
+                                <span class="badge @(x.Status == "Overdue" ? "bg-danger" : x.Status == "Returned" ? "bg-secondary" : "bg-success")">
+                                    @x.Status
+                                </span>
+                            </td>
+
+                        </tr>
+                    }
+
+                    @if (!Model.RecentLoans.Any())
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">
+                                Your borrowing activity will appear here.
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>

@@ -1,0 +1,312 @@
+﻿@model Model.ViewModels.AdminProfileViewModel
+
+@{
+    ViewData["Title"] = "My Profile";
+    Layout = "~/Views/Shared/_LibraryManagerLayout.cshtml";
+}
+
+@section Styles {
+    <style>
+        .profile-page {
+            padding: 30px;
+            background: #f3f7f4;
+            min-height: calc(100vh - 100px);
+        }
+
+        .profile-container {
+            max-width: 1050px;
+            margin: 0 auto;
+        }
+
+        .profile-heading {
+            color: #173f35;
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .profile-subheading {
+            color: #718078;
+            margin-bottom: 25px;
+        }
+
+        .profile-card {
+            background: #fff;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 8px 30px rgba(20, 55, 43, 0.09);
+        }
+
+        .profile-banner {
+            background: linear-gradient(120deg, #102d26, #245747);
+            padding: 35px;
+            display: flex;
+            align-items: center;
+            gap: 22px;
+            color: white;
+        }
+
+        .profile-avatar {
+            width: 85px;
+            height: 85px;
+            min-width: 85px;
+            border-radius: 50%;
+            background: #c49a58;
+            color: #173f35;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 34px;
+            font-weight: 700;
+            border: 4px solid rgba(255,255,255,.3);
+        }
+
+        .profile-banner h2 {
+            margin: 0 0 7px;
+            font-size: 25px;
+            font-weight: 700;
+        }
+
+        .profile-banner p {
+            margin: 0;
+            color: #e0eae4;
+        }
+
+        .role-badge {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 6px 15px;
+            border-radius: 20px;
+            background: #c49a58;
+            color: #173f35;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: .5px;
+        }
+
+        .profile-content {
+            padding: 32px;
+        }
+
+        .section-title {
+            color: #173f35;
+            font-size: 19px;
+            font-weight: 700;
+            margin-bottom: 22px;
+        }
+
+        .profile-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+        }
+
+        .profile-field {
+            padding: 18px;
+            border: 1px solid #e7eee9;
+            border-radius: 10px;
+            background: #fbfdfb;
+            min-width: 0;
+        }
+
+        .field-label {
+            display: block;
+            color: #78867e;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .6px;
+            margin-bottom: 9px;
+        }
+
+        .field-value {
+            color: #173f35;
+            font-size: 15px;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .status-active {
+            color: #17633b;
+            background: #e2f5e9;
+        }
+
+        .status-inactive {
+            color: #a52b2b;
+            background: #fde8e8;
+        }
+
+        .security-note {
+            margin-top: 28px;
+            padding: 18px 20px;
+            border-left: 4px solid #c49a58;
+            background: #f8f5ed;
+            border-radius: 8px;
+            color: #5e665f;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+            .security-note strong {
+                color: #173f35;
+            }
+
+        @@media (max-width: 650px) {
+            .profile-page {
+                padding: 18px 12px;
+            }
+
+            .profile-banner {
+                padding: 25px 20px;
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .profile-content {
+                padding: 22px 18px;
+            }
+
+            .profile-grid {
+                grid-template-columns: 1fr;
+                gap: 14px;
+            }
+
+            .profile-heading {
+                font-size: 23px;
+            }
+        }
+    </style>
+}
+
+<div class="profile-page">
+    <div class="profile-container">
+
+        <h1 class="profile-heading">My Profile</h1>
+
+        <p class="profile-subheading">
+            View your library manager account information.
+        </p>
+
+        <div class="profile-card">
+
+            <div class="profile-banner">
+
+                <div class="profile-avatar">
+                    @(string.IsNullOrWhiteSpace(Model.FullName)
+                        ? "L"
+                        : Model.FullName.Trim().Substring(0, 1).ToUpperInvariant())
+                </div>
+
+                <div>
+                    <h2>@Model.FullName</h2>
+
+                    <p>@Model.Email</p>
+
+                    <span class="role-badge">
+                        LIBRARY MANAGER
+                    </span>
+                </div>
+
+            </div>
+
+            <div class="profile-content">
+
+                <h3 class="section-title">
+                    Account Information
+                </h3>
+
+                <div class="profile-grid">
+
+                    <div class="profile-field">
+                        <span class="field-label">Full Name</span>
+                        <div class="field-value">
+                            @Model.FullName
+                        </div>
+                    </div>
+
+                    <div class="profile-field">
+                        <span class="field-label">Email Address</span>
+                        <div class="field-value">
+                            @Model.Email
+                        </div>
+                    </div>
+
+                    <div class="profile-field">
+                        <span class="field-label">Account ID</span>
+                        <div class="field-value">
+                            #@Model.UserId
+                        </div>
+                    </div>
+
+                    <div class="profile-field">
+                        <span class="field-label">Account Role</span>
+                        <div class="field-value">
+                            @Model.Role
+                        </div>
+                    </div>
+
+                    <div class="profile-field">
+                        <span class="field-label">Account Created</span>
+                        <div class="field-value">
+                            @Model.CreatedAt.ToString("dd MMMM yyyy")
+                        </div>
+                    </div>
+
+                    <div class="profile-field">
+                        <span class="field-label">Account Status</span>
+
+                        @if (Model.IsActive)
+                        {
+                            <span class="status status-active">
+                                Active
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="status status-inactive">
+                                Inactive
+                            </span>
+                        }
+                    </div>
+
+                    <div class="profile-field">
+                        <span class="field-label">Google Account Linking</span>
+
+                        @if (Model.IsGoogleLinked)
+                        {
+                            <span class="status status-active">
+                                Linked
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="status status-inactive">
+                                Not Linked
+                            </span>
+                        }
+                    </div>
+
+                </div>
+
+                <div class="security-note">
+                    <strong>Account Security</strong><br />
+
+                    Your LMS library manager account uses Google Sign-In
+                    for authentication. Keep access to your registered Google
+                    account secure. You can use your manager account to manage
+                    your assigned library, oversee books and copies, manage
+                    library staff, and monitor library reports.
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,135 @@
+﻿@model Model.ViewModels.LoanIndexViewModel
+
+@{
+    ViewData["Title"] = "Loan History";
+}
+
+<style>
+    .staff-history {
+        max-width: 1450px;
+        margin: auto;
+    }
+
+    .staff-history-title {
+        color: #173f35;
+        font-weight: 750;
+    }
+
+    .staff-history-card {
+        background: white;
+        border: 1px solid #e8eee9;
+        border-radius: 13px;
+        padding: 20px;
+        margin-bottom: 22px;
+        box-shadow: 0 4px 15px rgba(20,55,43,.04);
+    }
+
+    .staff-history-table {
+        width: 100%;
+        min-width: 850px;
+        border-collapse: collapse;
+    }
+
+        .staff-history-table th {
+            background: #f3f6f3;
+            padding: 13px;
+            font-size: 12px;
+        }
+
+        .staff-history-table td {
+            padding: 13px;
+            border-bottom: 1px solid #edf1ee;
+            font-size: 12px;
+        }
+</style>
+
+<div class="container-fluid py-4 staff-history">
+    <div class="mb-4">
+        <h2 class="staff-history-title">Loan History</h2>
+        <p class="text-muted">View active and returned loans in your assigned library.</p>
+    </div>
+
+    <div class="staff-history-card">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="staff-history-title mb-0">Currently Borrowed</h5>
+            <a asp-controller="Loans" asp-action="Issue" class="btn btn-success btn-sm">Issue Book</a>
+        </div>
+
+        <div class="table-responsive">
+            <table class="staff-history-table">
+                <thead>
+                    <tr>
+                        <th>Book</th>
+                        <th>Copy Code</th>
+                        <th>Student</th>
+                        <th>Email</th>
+                        <th>Issue Date</th>
+                        <th>Due Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model?.ActiveLoans != null && Model.ActiveLoans.Any())
+                    {
+                        foreach (var loan in Model.ActiveLoans)
+                        {
+                            <tr>
+                                <td>@loan.BookTitle</td>
+                                <td>@loan.CopyCode</td>
+                                <td>@loan.StudentName</td>
+                                <td>@loan.StudentEmail</td>
+                                <td>@loan.IssueDate.ToString("dd MMM yyyy")</td>
+                                <td>@loan.DueDate.ToString("dd MMM yyyy")</td>
+                                <td><span class="badge bg-warning text-dark">Borrowed</span></td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr><td colspan="7" class="text-center py-4">No active loans.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="staff-history-card">
+        <h5 class="staff-history-title mb-3">Returned Books</h5>
+        <div class="table-responsive">
+            <table class="staff-history-table">
+                <thead>
+                    <tr>
+                        <th>Book</th>
+                        <th>Copy Code</th>
+                        <th>Student</th>
+                        <th>Email</th>
+                        <th>Issue Date</th>
+                        <th>Return Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model?.ReturnedLoans != null && Model.ReturnedLoans.Any())
+                    {
+                        foreach (var loan in Model.ReturnedLoans)
+                        {
+                            <tr>
+                                <td>@loan.BookTitle</td>
+                                <td>@loan.CopyCode</td>
+                                <td>@loan.StudentName</td>
+                                <td>@loan.StudentEmail</td>
+                                <td>@loan.IssueDate.ToString("dd MMM yyyy")</td>
+                                <td>@(loan.ReturnDate?.ToString("dd MMM yyyy") ?? "—")</td>
+                                <td><span class="badge bg-success">Returned</span></td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr><td colspan="7" class="text-center py-4">No returned loans.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

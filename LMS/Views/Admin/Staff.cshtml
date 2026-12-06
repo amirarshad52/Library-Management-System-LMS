@@ -1,0 +1,463 @@
+﻿@model Model.ViewModels.StaffManagementViewModel
+
+@{
+    ViewData["Title"] = "Staff Management";
+}
+
+<style>
+    .admin-page {
+        color: #263b32;
+    }
+
+    .admin-heading {
+        color: #173f35;
+        font-weight: 750;
+    }
+
+    .admin-subtitle {
+        color: #718078;
+        font-size: 14px;
+    }
+
+    .admin-stat-card,
+    .admin-panel {
+        background: #fff;
+        border: 1px solid #e5ece8;
+        border-radius: 13px;
+        box-shadow: 0 3px 14px rgba(20, 55, 43, .04);
+    }
+
+    .admin-stat-card {
+        padding: 20px;
+        height: 100%;
+    }
+
+    .admin-stat-label {
+        color: #718078;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .admin-stat-number {
+        color: #173f35;
+        font-size: 28px;
+        font-weight: 750;
+        margin-top: 8px;
+    }
+
+    .admin-panel {
+        padding: 24px;
+        margin-bottom: 24px;
+    }
+
+    .admin-panel-title {
+        color: #173f35;
+        font-size: 18px;
+        font-weight: 700;
+    }
+
+    .admin-btn {
+        background: #173f35;
+        color: #fff;
+        border: 1px solid #173f35;
+        border-radius: 7px;
+        padding: 9px 18px;
+        font-weight: 600;
+    }
+
+        .admin-btn:hover {
+            background: #245747;
+            color: #fff;
+        }
+
+    .admin-table th {
+        color: #53675d;
+        font-size: 12px;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    .admin-table td {
+        color: #40534a;
+        vertical-align: middle;
+        font-size: 13px;
+    }
+
+    .admin-status {
+        padding: 6px 11px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .admin-active {
+        background: #e4f4e9;
+        color: #247345;
+    }
+
+    .admin-inactive {
+        background: #fceaea;
+        color: #a33c3c;
+    }
+
+    .admin-form-label {
+        color: #40534a;
+        font-size: 13px;
+        font-weight: 650;
+    }
+
+    .admin-form-control {
+        border: 1px solid #dce5df;
+        border-radius: 7px;
+        padding: 10px 12px;
+    }
+
+        .admin-form-control:focus {
+            border-color: #739b88;
+            box-shadow: 0 0 0 3px rgba(23, 63, 53, .08);
+        }
+
+    .admin-action-form {
+        min-width: 190px;
+        max-width: 240px;
+    }
+
+        .admin-action-form .form-select,
+        .admin-action-form .form-control {
+            font-size: 12px;
+        }
+
+    .admin-action-divider {
+        border-top: 1px solid #e5ece8;
+        margin: 10px 0;
+    }
+</style>
+
+<div class="admin-page">
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
+        <div>
+            <h2 class="admin-heading mb-1">Staff Management</h2>
+            <p class="admin-subtitle mb-0">
+                Create and manage Staff accounts assigned to individual libraries.
+            </p>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert alert-danger">
+            @Html.ValidationSummary(false)
+        </div>
+    }
+
+    <!-- Summary Cards -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="admin-stat-card">
+                <div class="admin-stat-label">Total Staff</div>
+                <div class="admin-stat-number">@Model.TotalStaff</div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="admin-stat-card">
+                <div class="admin-stat-label">Active Staff</div>
+                <div class="admin-stat-number">@Model.ActiveStaff</div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="admin-stat-card">
+                <div class="admin-stat-label">Inactive Staff</div>
+                <div class="admin-stat-number">@Model.InactiveStaff</div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Create Staff -->
+    <div class="admin-panel">
+
+        <h5 class="admin-panel-title mb-3">
+            Create New Staff
+        </h5>
+
+        <p class="admin-subtitle">
+            Staff will sign in using Google with this email address and work in the selected library.
+        </p>
+
+        <form method="post" action="/Admin/Staff/Create">
+
+            @Html.AntiForgeryToken()
+
+            <div class="row g-3">
+
+                <div class="col-md-4">
+                    <label asp-for="NewStaff.FullName"
+                           class="admin-form-label">
+                        Staff Full Name
+                    </label>
+
+                    <input asp-for="NewStaff.FullName"
+                           class="form-control admin-form-control"
+                           placeholder="Enter full name" />
+
+                    <span asp-validation-for="NewStaff.FullName"
+                          class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="NewStaff.Email"
+                           class="admin-form-label">
+                        Google Email Address
+                    </label>
+
+                    <input asp-for="NewStaff.Email"
+                           type="email"
+                           class="form-control admin-form-control"
+                           placeholder="staff@gmail.com" />
+
+                    <span asp-validation-for="NewStaff.Email"
+                          class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-3">
+                    <label asp-for="NewStaff.LibraryId"
+                           class="admin-form-label">
+                        Assigned Library
+                    </label>
+
+                    <select asp-for="NewStaff.LibraryId"
+                            class="form-select admin-form-control">
+
+                        <option value="0">Select Library</option>
+
+                        @foreach (var library in Model.Libraries)
+                        {
+                            <option value="@library.LibraryId">
+                                @library.LibraryName
+                            </option>
+                        }
+
+                    </select>
+
+                    <span asp-validation-for="NewStaff.LibraryId"
+                          class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="admin-btn w-100">
+                        Create Staff
+                    </button>
+                </div>
+
+            </div>
+        </form>
+    </div>
+
+    <!-- Staff Accounts -->
+    <div class="admin-panel">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap mb-3">
+            <h5 class="admin-panel-title mb-0">
+                Staff Accounts
+            </h5>
+
+            <span class="admin-subtitle">
+                @Model.TotalStaff accounts
+            </span>
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table admin-table table-hover align-middle">
+
+                <thead>
+                    <tr>
+                        <th>Profile ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Library</th>
+                        <th>Created</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @if (Model.StaffMembers != null && Model.StaffMembers.Any())
+                    {
+                        @foreach (var staff in Model.StaffMembers)
+                        {
+                            <tr>
+                                <td>@staff.StaffId</td>
+                                <td><strong>@staff.FullName</strong></td>
+                                <td>@staff.Email</td>
+                                <td>@staff.LibraryName</td>
+                                <td>@staff.CreatedAt.ToString("dd MMM yyyy")</td>
+
+                                <td>
+                                    @if (staff.IsActive)
+                                    {
+                                        <span class="admin-status admin-active">Active</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="admin-status admin-inactive">Inactive</span>
+                                    }
+                                </td>
+
+                                <td>
+                                    <div class="admin-action-form">
+
+                                        <!-- Transfer to another Library -->
+                                        <form method="post" action="/Admin/Staff/Transfer" class="mb-2">
+
+                                            @Html.AntiForgeryToken()
+
+                                            <input type="hidden"
+                                                   name="targetUserId"
+                                                   value="@staff.UserId" />
+
+                                            <select name="newLibraryId"
+                                                    class="form-select form-select-sm mb-1"
+                                                    required>
+
+                                                <option value="">Transfer to Library...</option>
+
+                                                @foreach (var library in Model.Libraries)
+                                                {
+                                                    if (library.LibraryId != staff.LibraryId)
+                                                    {
+                                                        <option value="@library.LibraryId">
+                                                            @library.LibraryName
+                                                        </option>
+                                                    }
+                                                }
+
+                                            </select>
+
+                                            <input type="text"
+                                                   name="reason"
+                                                   maxlength="500"
+                                                   class="form-control form-control-sm mb-1"
+                                                   placeholder="Transfer reason (optional)" />
+
+                                            <button type="submit"
+                                                    class="btn btn-sm btn-outline-primary">
+                                                Transfer Library
+                                            </button>
+                                        </form>
+
+                                        <div class="admin-action-divider"></div>
+
+                                        <!-- Promote Staff to Library Manager -->
+                                        <form method="post" action="/Admin/Staff/Promote" class="mb-2">
+
+                                            @Html.AntiForgeryToken()
+
+                                            <input type="hidden"
+                                                   name="targetUserId"
+                                                   value="@staff.UserId" />
+
+                                            <select name="newLibraryId"
+                                                    class="form-select form-select-sm mb-1"
+                                                    required>
+
+                                                <option value="">Manager Library...</option>
+
+                                                @foreach (var library in Model.Libraries)
+                                                {
+                                                    <option value="@library.LibraryId">
+                                                        @library.LibraryName
+                                                    </option>
+                                                }
+                                            </select>
+
+                                            <input type="text"
+                                                   name="reason"
+                                                   maxlength="500"
+                                                   class="form-control form-control-sm mb-1"
+                                                   placeholder="Promotion reason (optional)" />
+
+                                            <button type="submit"
+                                                    class="btn btn-sm btn-outline-success">
+                                                Promote to Library Manager
+                                            </button>
+                                        </form>
+
+                                        <div class="admin-action-divider"></div>
+
+                                        <!-- Activate / Deactivate -->
+                                        <form method="post" action="/Admin/Staff/Status">
+
+                                            @Html.AntiForgeryToken()
+
+                                            <input type="hidden"
+                                                   name="targetUserId"
+                                                   value="@staff.UserId" />
+
+                                            @if (staff.IsActive)
+                                            {
+                                                <button type="submit"
+                                                        name="isActive"
+                                                        value="false"
+                                                        class="btn btn-sm btn-outline-danger">
+                                                    Deactivate
+                                                </button>
+                                            }
+                                            else
+                                            {
+                                                <button type="submit"
+                                                        name="isActive"
+                                                        value="true"
+                                                        class="btn btn-sm btn-outline-success">
+                                                    Activate
+                                                </button>
+                                            }
+
+                                        </form>
+
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center py-4 text-muted">
+                                No Staff accounts found.
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

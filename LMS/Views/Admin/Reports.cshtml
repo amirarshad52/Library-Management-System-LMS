@@ -1,0 +1,589 @@
+﻿@model Model.ViewModels.ReportsViewModel
+@using System.Text.Json
+
+@{
+    ViewData["Title"] = "Reports & Analytics";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+    var monthLabels = JsonSerializer.Serialize(Model.MonthlyLoans.Select(x => x.Month));
+    var issuedData = JsonSerializer.Serialize(Model.MonthlyLoans.Select(x => x.Issued));
+    var returnedData = JsonSerializer.Serialize(Model.MonthlyLoans.Select(x => x.Returned));
+
+    var libraryLabels = JsonSerializer.Serialize(Model.Libraries.Select(x => x.LibraryName));
+    var libraryCopies = JsonSerializer.Serialize(Model.Libraries.Select(x => x.TotalCopies));
+    var libraryBorrowed = JsonSerializer.Serialize(Model.Libraries.Select(x => x.Borrowed));
+
+    var bookLabels = JsonSerializer.Serialize(Model.TopBooks.Select(x => x.Title));
+    var bookCounts = JsonSerializer.Serialize(Model.TopBooks.Select(x => x.BorrowCount));
+}
+
+<style>
+    .report-heading {
+        color: #173f35;
+        font-weight: 750;
+        font-size: 27px;
+    }
+
+    .report-subtitle {
+        color: #75827b;
+        font-size: 13px;
+    }
+
+    .report-card {
+        background: #fff;
+        border: 1px solid #e6ece8;
+        border-radius: 13px;
+        padding: 20px;
+        height: 100%;
+        box-shadow: 0 3px 12px rgba(20,55,43,.04);
+    }
+
+        .report-card small {
+            color: #78867e;
+            font-weight: 600;
+            font-size: 12px;
+        }
+
+    .report-number {
+        color: #173f35;
+        font-size: 29px;
+        font-weight: 750;
+        margin-top: 9px;
+        margin-bottom: 0;
+    }
+
+    .report-icon {
+        width: 42px;
+        height: 42px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        background: #edf4ef;
+        color: #173f35;
+        font-size: 19px;
+    }
+
+    .report-panel {
+        background: #fff;
+        border: 1px solid #e6ece8;
+        border-radius: 13px;
+        padding: 21px;
+        height: 100%;
+        box-shadow: 0 3px 12px rgba(20,55,43,.04);
+    }
+
+        .report-panel h5 {
+            color: #173f35;
+            font-size: 16px;
+            font-weight: 750;
+            margin-bottom: 20px;
+        }
+
+    .report-chart {
+        position: relative;
+        height: 290px;
+    }
+
+    .report-table th {
+        background: #f1f5f2;
+        color: #40534a;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+        padding: 13px;
+    }
+
+    .report-table td {
+        color: #52645a;
+        font-size: 12px;
+        padding: 13px;
+        vertical-align: middle;
+    }
+
+    .report-status {
+        display: inline-block;
+        border-radius: 20px;
+        padding: 5px 10px;
+        font-size: 10px;
+        font-weight: 700;
+    }
+
+    .status-overdue {
+        background: #fff0ed;
+        color: #b84a3b;
+    }
+
+    .status-borrowed {
+        background: #fff6e8;
+        color: #9a7134;
+    }
+
+    .status-returned {
+        background: #eaf5ed;
+        color: #31734b;
+    }
+
+    .report-section-title {
+        color: #173f35;
+        font-size: 18px;
+        font-weight: 750;
+        margin-bottom: 15px;
+    }
+
+    .report-empty {
+        color: #89958e;
+        text-align: center;
+        padding: 30px 10px;
+        font-size: 13px;
+    }
+
+    @@media (max-width: 767px) {
+        .report-heading {
+            font-size: 23px;
+        }
+
+        .report-chart {
+            height: 250px;
+        }
+    }
+
+    @@media print {
+        .report-panel,
+        .report-card {
+            box-shadow: none;
+            break-inside: avoid;
+        }
+
+        button {
+            display: none !important;
+        }
+    }
+</style>
+
+<div class="container-fluid py-3">
+
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <h2 class="report-heading mb-1">Reports &amp; Analytics</h2>
+            <p class="report-subtitle mb-0">
+                System-wide library performance and borrowing statistics
+            </p>
+        </div>
+
+        <button type="button"
+                class="btn btn-outline-success btn-sm px-3"
+                onclick="window.print()">
+            <i class="bi bi-printer"></i> Print Report
+        </button>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-xl-2 col-md-4 col-6">
+            <div class="report-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <small>Total Books</small>
+                    <div class="report-icon">📚</div>
+                </div>
+                <h3 class="report-number">@Model.TotalBooks</h3>
+            </div>
+        </div>
+
+        <div class="col-xl-2 col-md-4 col-6">
+            <div class="report-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <small>Total Copies</small>
+                    <div class="report-icon">📖</div>
+                </div>
+                <h3 class="report-number">@Model.TotalCopies</h3>
+            </div>
+        </div>
+
+        <div class="col-xl-2 col-md-4 col-6">
+            <div class="report-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <small>Total Issued</small>
+                    <div class="report-icon">📤</div>
+                </div>
+                <h3 class="report-number">@Model.TotalIssued</h3>
+            </div>
+        </div>
+
+        <div class="col-xl-2 col-md-4 col-6">
+            <div class="report-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <small>Returned</small>
+                    <div class="report-icon">📥</div>
+                </div>
+                <h3 class="report-number">@Model.TotalReturned</h3>
+            </div>
+        </div>
+
+        <div class="col-xl-2 col-md-4 col-6">
+            <div class="report-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <small>Borrowed Now</small>
+                    <div class="report-icon">📋</div>
+                </div>
+                <h3 class="report-number">@Model.CurrentlyBorrowed</h3>
+            </div>
+        </div>
+
+        <div class="col-xl-2 col-md-4 col-6">
+            <div class="report-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <small>Overdue</small>
+                    <div class="report-icon">⚠️</div>
+                </div>
+                <h3 class="report-number">@Model.OverdueBooks</h3>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Charts -->
+    <div class="row g-4 mb-4">
+
+        <div class="col-lg-8">
+            <div class="report-panel">
+                <h5>Monthly Issue &amp; Return Trends</h5>
+                <div class="report-chart">
+                    <canvas id="monthlyChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="report-panel">
+                <h5>Library-wise Book Copies</h5>
+                <div class="report-chart">
+                    <canvas id="libraryChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="report-panel">
+                <h5>Most Borrowed Books</h5>
+                <div class="report-chart">
+                    <canvas id="topBooksChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="report-panel">
+                <h5>Library Borrowing Overview</h5>
+
+                <div class="table-responsive">
+                    <table class="table report-table mb-0">
+                        <thead>
+                            <tr>
+                                <th>Library</th>
+                                <th>Total Copies</th>
+                                <th>Borrowed</th>
+                                <th>Available</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.Libraries.Any())
+                            {
+                                foreach (var library in Model.Libraries)
+                                {
+                                    <tr>
+                                        <td class="fw-semibold">@library.LibraryName</td>
+                                        <td>@library.TotalCopies</td>
+                                        <td>@library.Borrowed</td>
+                                        <td>@library.Available</td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="4" class="report-empty">
+                                        No library records found.
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Overdue Loans -->
+    <div class="report-panel mb-4">
+        <h5 class="report-section-title">
+            Overdue Loans
+            <span class="text-muted fs-6">(@Model.OverdueBooks total)</span>
+        </h5>
+
+        <div class="table-responsive">
+            <table class="table report-table mb-0">
+                <thead>
+                    <tr>
+                        <th>Loan ID</th>
+                        <th>Student</th>
+                        <th>Book</th>
+                        <th>Library</th>
+                        <th>Due Date</th>
+                        <th>Days Overdue</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.OverdueLoans.Any())
+                    {
+                        foreach (var loan in Model.OverdueLoans)
+                        {
+                            <tr>
+                                <td>#@loan.LoanId</td>
+                                <td>@loan.StudentName</td>
+                                <td>@loan.BookTitle</td>
+                                <td>@loan.LibraryName</td>
+                                <td>@loan.DueDate.ToString("dd MMM yyyy")</td>
+                                <td>
+                                    <span class="report-status status-overdue">
+                                        @loan.DaysOverdue days
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="report-empty">
+                                No overdue loans found.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Recent Transactions -->
+    <div class="report-panel mb-4">
+        <h5 class="report-section-title">Recent Loan Transactions</h5>
+
+        <div class="table-responsive">
+            <table class="table report-table mb-0">
+                <thead>
+                    <tr>
+                        <th>Loan ID</th>
+                        <th>Student</th>
+                        <th>Book</th>
+                        <th>Library</th>
+                        <th>Issue Date</th>
+                        <th>Due Date</th>
+                        <th>Return Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.RecentLoans.Any())
+                    {
+                        foreach (var loan in Model.RecentLoans)
+                        {
+                            var statusClass = loan.Status == "Overdue"
+                                ? "status-overdue"
+                                : loan.Status == "Returned"
+                                    ? "status-returned"
+                                    : "status-borrowed";
+
+                            <tr>
+                                <td>#@loan.LoanId</td>
+                                <td>@loan.StudentName</td>
+                                <td>@loan.BookTitle</td>
+                                <td>@loan.LibraryName</td>
+                                <td>@loan.IssueDate.ToString("dd MMM yyyy")</td>
+                                <td>@loan.DueDate.ToString("dd MMM yyyy")</td>
+                                <td>
+                                    @(loan.ReturnDate.HasValue
+                                        ? loan.ReturnDate.Value.ToString("dd MMM yyyy")
+                                        : "—")
+                                </td>
+                                <td>
+                                    <span class="report-status @statusClass">
+                                        @loan.Status
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="8" class="report-empty">
+                                No loan transactions found.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="text-muted small text-end mb-3">
+        Report generated: @DateTime.Now.ToString("dd MMM yyyy, hh:mm tt")
+    </div>
+
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            // Access Chart.js without a direct TypeScript Chart reference.
+            const ChartJS = Reflect.get(window, "Chart");
+
+            if (typeof ChartJS !== "function") {
+                console.error("Chart.js could not be loaded. Check your internet connection.");
+                return;
+            }
+
+            const monthLabels = @Html.Raw(monthLabels);
+            const issuedData = @Html.Raw(issuedData);
+            const returnedData = @Html.Raw(returnedData);
+
+            const libraryLabels = @Html.Raw(libraryLabels);
+            const libraryCopies = @Html.Raw(libraryCopies);
+            const libraryBorrowed = @Html.Raw(libraryBorrowed);
+
+            const bookLabels = @Html.Raw(bookLabels);
+            const bookCounts = @Html.Raw(bookCounts);
+
+            ChartJS.defaults.font.family = "Arial";
+            ChartJS.defaults.color = "#64756c";
+
+            // Monthly Issue and Return Chart
+            const monthlyCanvas = document.getElementById("monthlyChart");
+
+            if (monthlyCanvas) {
+                new ChartJS(monthlyCanvas, {
+                    type: "line",
+                    data: {
+                        labels: monthLabels,
+                        datasets: [
+                            {
+                                label: "Books Issued",
+                                data: issuedData,
+                                borderColor: "#173f35",
+                                backgroundColor: "rgba(23,63,53,0.10)",
+                                fill: true,
+                                tension: 0.35,
+                                borderWidth: 3
+                            },
+                            {
+                                label: "Books Returned",
+                                data: returnedData,
+                                borderColor: "#c49a58",
+                                backgroundColor: "rgba(196,154,88,0.10)",
+                                fill: true,
+                                tension: 0.35,
+                                borderWidth: 3
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: "bottom"
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    precision: 0
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Library Distribution Chart
+            const libraryCanvas = document.getElementById("libraryChart");
+
+            if (libraryCanvas) {
+                new ChartJS(libraryCanvas, {
+                    type: "doughnut",
+                    data: {
+                        labels: libraryLabels,
+                        datasets: [{
+                            label: "Total Copies",
+                            data: libraryCopies,
+                            backgroundColor: [
+                                "#173f35",
+                                "#c49a58",
+                                "#638b78",
+                                "#a7bcae",
+                                "#8a9b91",
+                                "#d7bd91"
+                            ],
+                            borderWidth: 2,
+                            borderColor: "#ffffff"
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: "bottom"
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Most Borrowed Books
+            const booksCanvas = document.getElementById("topBooksChart");
+
+            if (booksCanvas) {
+                new ChartJS(booksCanvas, {
+                    type: "bar",
+                    data: {
+                        labels: bookLabels,
+                        datasets: [{
+                            label: "Times Borrowed",
+                            data: bookCounts,
+                            backgroundColor: "#173f35",
+                            borderRadius: 6,
+                            maxBarThickness: 38
+                        }]
+                    },
+                    options: {
+                        indexAxis: "y",
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            x: {
+                                beginAtZero: true,
+                                ticks: {
+                                    precision: 0
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+}

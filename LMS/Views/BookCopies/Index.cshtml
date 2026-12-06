@@ -1,0 +1,619 @@
+﻿@model Model.ViewModels.BookCopyIndexViewModel
+
+@{
+    ViewData["Title"] = "Manage Copies";
+
+    var copies = Model.BookCopies ??
+        new List<Model.ViewModels.BookCopyListItemViewModel>();
+
+    var addForm = Model.AddCopy ??
+        new Model.ViewModels.BookCopyFormViewModel();
+}
+
+<style>
+    .copies-page {
+        background: #f5f7f4;
+        min-height: 100vh;
+        padding: 30px 15px 50px;
+    }
+
+    .copies-container {
+        max-width: 1250px;
+        margin: 0 auto;
+    }
+
+    .copies-heading {
+        margin-bottom: 24px;
+    }
+
+        .copies-heading h2 {
+            color: #173f35;
+            font-weight: 750;
+            margin-bottom: 6px;
+        }
+
+        .copies-heading p {
+            color: #6c7771;
+            margin: 0;
+        }
+
+    .copies-card {
+        background: #fff;
+        border: 1px solid #e7eee8;
+        border-radius: 14px;
+        padding: 24px;
+        margin-bottom: 22px;
+        box-shadow: 0 5px 20px rgba(20, 55, 43, .06);
+    }
+
+    .copies-section-title {
+        color: #173f35;
+        font-size: 19px;
+        font-weight: 700;
+        padding-bottom: 14px;
+        margin-bottom: 20px;
+        border-bottom: 1px solid #e8eee9;
+    }
+
+    .library-summary {
+        background: #f1f6f2;
+        border-left: 4px solid #c49a58;
+        border-radius: 9px;
+        padding: 16px 19px;
+        color: #173f35;
+    }
+
+        .library-summary strong {
+            display: block;
+            font-size: 17px;
+            margin-bottom: 4px;
+        }
+
+    .copies-page .form-label {
+        color: #34463d;
+        font-weight: 650;
+        margin-bottom: 7px;
+    }
+
+    .copies-page .form-control,
+    .copies-page .form-select {
+        min-height: 43px;
+        border: 1px solid #dce5de;
+        border-radius: 8px;
+    }
+
+        .copies-page .form-control:focus,
+        .copies-page .form-select:focus {
+            border-color: #c49a58;
+            box-shadow: 0 0 0 .2rem rgba(196, 154, 88, .14);
+        }
+
+    .copies-primary-btn {
+        background: #173f35;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        padding: 11px 20px;
+        font-weight: 650;
+    }
+
+        .copies-primary-btn:hover {
+            background: #102d26;
+            color: #fff;
+        }
+
+    .copies-table {
+        margin-bottom: 0;
+        vertical-align: middle;
+    }
+
+        .copies-table thead th {
+            background: #f1f5f1;
+            color: #173f35;
+            font-weight: 700;
+            white-space: nowrap;
+            border-bottom: 1px solid #dce5de;
+            padding: 14px 12px;
+        }
+
+        .copies-table tbody td {
+            padding: 14px 12px;
+            color: #45554b;
+        }
+
+    .copy-title {
+        color: #173f35;
+        font-weight: 700;
+    }
+
+    .copy-code {
+        font-family: monospace;
+        font-weight: 650;
+        color: #526359;
+    }
+
+    .copy-status {
+        display: inline-block;
+        padding: 6px 11px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .status-available {
+        background: #e4f4e9;
+        color: #247441;
+    }
+
+    .status-issued {
+        background: #fff1d9;
+        color: #98620c;
+    }
+
+    .status-maintenance {
+        background: #fce8e8;
+        color: #a63d3d;
+    }
+
+    .status-unknown {
+        background: #edf0ed;
+        color: #5d6b61;
+    }
+
+    .status-form {
+        min-width: 175px;
+        display: flex;
+        gap: 7px;
+        align-items: center;
+    }
+
+        .status-form .form-select {
+            min-height: 36px;
+            font-size: 13px;
+        }
+
+    .status-save-btn {
+        background: #c49a58;
+        color: #fff;
+        border: none;
+        border-radius: 7px;
+        padding: 8px 11px;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+        .status-save-btn:hover {
+            background: #a77d3e;
+            color: #fff;
+        }
+
+    .status-locked {
+        color: #8a6a35;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .copies-empty {
+        text-align: center;
+        padding: 45px 15px;
+        color: #77847a;
+    }
+
+        .copies-empty i {
+            display: block;
+            font-size: 36px;
+            color: #a8b7aa;
+            margin-bottom: 12px;
+        }
+
+        .copies-empty h5 {
+            color: #173f35;
+            font-weight: 700;
+        }
+
+    .copies-filter-btn {
+        background: #eef2ee;
+        border: 1px solid #dce5de;
+        color: #173f35;
+        border-radius: 8px;
+        padding: 10px 17px;
+        font-weight: 650;
+    }
+
+        .copies-filter-btn:hover {
+            background: #e2eae3;
+            color: #102d26;
+        }
+
+    .copies-count {
+        color: #738078;
+        font-size: 13px;
+    }
+
+    @@media (max-width: 767px) {
+        .copies-page {
+            padding: 20px 10px 35px;
+        }
+
+        .copies-card {
+            padding: 18px;
+        }
+
+        .status-form {
+            min-width: 150px;
+        }
+    }
+</style>
+
+<div class="copies-page">
+    <div class="copies-container">
+
+        <!-- PAGE HEADING -->
+        <div class="copies-heading">
+            <h2>Manage Book Copies</h2>
+            <p>
+                Add physical copies from the shared catalogue and manage
+                their availability in your assigned library.
+            </p>
+        </div>
+
+        <!-- MESSAGES -->
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show">
+                <i class="bi bi-check-circle me-2"></i>
+                @TempData["SuccessMessage"]
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show">
+                <i class="bi bi-exclamation-circle me-2"></i>
+                @TempData["ErrorMessage"]
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        <!-- ASSIGNED LIBRARY -->
+        <div class="copies-card">
+
+            <div class="library-summary">
+                <strong>
+                    <i class="bi bi-building me-2"></i>
+                    @(string.IsNullOrWhiteSpace(Model.AssignedLibraryName)
+                        ? "Assigned Library"
+                        : Model.AssignedLibraryName)
+                </strong>
+
+                <span>
+                    You can manage physical copies belonging to this library.
+                </span>
+            </div>
+
+            <div class="mt-3 copies-count">
+                <strong>@copies.Count</strong>
+                physical copies displayed
+            </div>
+
+        </div>
+
+        <!-- ADD NEW COPY -->
+        <div class="copies-card">
+
+            <h4 class="copies-section-title">
+                <i class="bi bi-plus-circle me-2"></i>
+                Add New Copy
+            </h4>
+
+            <form asp-controller="BookCopies"
+                  asp-action="AddCopy"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <div class="row g-3 align-items-end">
+
+                    <div class="col-lg-6 col-md-6">
+                        <label asp-for="AddCopy.BookId"
+                               class="form-label">
+                            Select Book <span class="text-danger">*</span>
+                        </label>
+
+                        <select asp-for="AddCopy.BookId"
+                                class="form-select"
+                                required>
+
+                            <option value="">-- Select a book --</option>
+
+                            @if (addForm.Books != null)
+                            {
+                                foreach (var book in addForm.Books)
+                                {
+                                    <option value="@book.BookId">
+                                        @book.Title — @book.Author
+                                    </option>
+                                }
+                            }
+
+                        </select>
+                    </div>
+
+                    <div class="col-lg-4 col-md-4">
+                        <label asp-for="AddCopy.CopyCode"
+                               class="form-label">
+                            Copy Code <span class="text-danger">*</span>
+                        </label>
+
+                        <input asp-for="AddCopy.CopyCode"
+                               class="form-control"
+                               placeholder="Enter unique copy code"
+                               maxlength="50"
+                               required />
+                    </div>
+
+                    <div class="col-lg-2 col-md-2">
+                        <button type="submit"
+                                class="copies-primary-btn w-100">
+                            <i class="bi bi-plus-lg me-1"></i>
+                            Add Copy
+                        </button>
+                    </div>
+
+                </div>
+
+                <div class="form-text mt-2">
+                    Select an existing catalogue book and enter a unique
+                    physical copy code. The copy will be assigned to your
+                    library automatically.
+                </div>
+
+            </form>
+
+        </div>
+
+        <!-- SEARCH AND FILTER -->
+        <div class="copies-card">
+
+            <h4 class="copies-section-title">
+                <i class="bi bi-search me-2"></i>
+                Search & Filter Copies
+            </h4>
+
+            <form asp-controller="BookCopies"
+                  asp-action="Index"
+                  method="get">
+
+                <div class="row g-3 align-items-end">
+
+                    <div class="col-lg-7 col-md-6">
+                        <label for="search" class="form-label">
+                            Search
+                        </label>
+
+                        <input type="text"
+                               id="search"
+                               name="search"
+                               value="@Model.Search"
+                               class="form-control"
+                               placeholder="Search by book title, author or copy code..." />
+                    </div>
+
+                    <div class="col-lg-3 col-md-4">
+                        <label for="status" class="form-label">
+                            Copy Status
+                        </label>
+
+                        <select id="status"
+                                name="status"
+                                class="form-select">
+
+                            <option value="">All Statuses</option>
+
+                            <option value="Available"
+                                    selected="@(Model.StatusFilter == "Available")">
+                                Available
+                            </option>
+
+                            <option value="Issued"
+                                    selected="@(Model.StatusFilter == "Issued")">
+                                Issued
+                            </option>
+
+                            <option value="Maintenance"
+                                    selected="@(Model.StatusFilter == "Maintenance")">
+                                Maintenance
+                            </option>
+
+                        </select>
+                    </div>
+
+                    <div class="col-lg-2 col-md-2 d-flex gap-2">
+                        <button type="submit"
+                                class="copies-primary-btn flex-grow-1">
+                            Search
+                        </button>
+
+                        <a asp-controller="BookCopies"
+                           asp-action="Index"
+                           class="copies-filter-btn">
+                            <i class="bi bi-arrow-counterclockwise"></i>
+                        </a>
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+        <!-- COPIES TABLE -->
+        <div class="copies-card">
+
+            <div class="d-flex flex-wrap justify-content-between
+                align-items-center gap-2 mb-3">
+
+                <h4 class="copies-section-title mb-0 flex-grow-1">
+                    <i class="bi bi-collection me-2"></i>
+                    Physical Copies
+                </h4>
+
+                <span class="copies-count">
+                    @copies.Count copy/copies found
+                </span>
+
+            </div>
+
+            @if (copies.Any())
+            {
+                <div class="table-responsive">
+
+                    <table class="table copies-table">
+
+                        <thead>
+                            <tr>
+                                <th>Book</th>
+                                <th>Copy Code</th>
+                                <th>Library</th>
+                                <th>Status</th>
+                                <th style="min-width:220px;">
+                                    Manage Status
+                                </th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var copy in copies)
+                            {
+                                var currentStatus =
+                                    (copy.Status ?? "").Trim();
+
+                                var statusClass =
+                                    currentStatus.Equals("Available",
+                                        StringComparison.OrdinalIgnoreCase)
+                                        ? "status-available"
+                                        : currentStatus.Equals("Issued",
+                                            StringComparison.OrdinalIgnoreCase)
+                                            ? "status-issued"
+                                            : currentStatus.Equals("Maintenance",
+                                                StringComparison.OrdinalIgnoreCase)
+                                                ? "status-maintenance"
+                                                : "status-unknown";
+
+                                bool statusLocked =
+                                    copy.HasActiveLoan ||
+                                    currentStatus.Equals(
+                                        "Issued",
+                                        StringComparison.OrdinalIgnoreCase);
+
+                                <tr>
+
+                                    <td>
+                                        <div class="copy-title">
+                                            @copy.BookTitle
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <span class="copy-code">
+                                            @copy.CopyCode
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        @copy.LibraryName
+                                    </td>
+
+                                    <td>
+                                        <span class="copy-status @statusClass">
+                                            @currentStatus
+                                        </span>
+                                    </td>
+
+                                    <td>
+
+                                        @if (statusLocked)
+                                        {
+                                            <span class="status-locked">
+                                                <i class="bi bi-lock-fill me-1"></i>
+                                                Issued copies are managed through loans.
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <form asp-controller="BookCopies"
+                                                  asp-action="ChangeStatus"
+                                                  method="post"
+                                                  class="status-form">
+
+                                                @Html.AntiForgeryToken()
+
+                                                <input type="hidden"
+                                                       name="copyId"
+                                                       value="@copy.CopyId" />
+
+                                                <select name="status"
+                                                        class="form-select"
+                                                        aria-label="Change copy status">
+
+                                                    <option value="Available"
+                                                            selected="@(currentStatus.Equals("Available", StringComparison.OrdinalIgnoreCase))">
+                                                        Available
+                                                    </option>
+
+                                                    <option value="Maintenance"
+                                                            selected="@(currentStatus.Equals("Maintenance", StringComparison.OrdinalIgnoreCase))">
+                                                        Maintenance
+                                                    </option>
+
+                                                </select>
+
+                                                <button type="submit"
+                                                        class="status-save-btn">
+                                                    Save
+                                                </button>
+
+                                            </form>
+                                        }
+
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+            else
+            {
+                <div class="copies-empty">
+
+                    <i class="bi bi-collection"></i>
+
+                    <h5>No Book Copies Found</h5>
+
+                    <p class="mb-0">
+                        No copies match your search. Try another search
+                        or add a new copy using the form above.
+                    </p>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+</div>

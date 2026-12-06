@@ -1,0 +1,120 @@
+﻿@model Model.ViewModels.StaffManagementViewModel
+
+@{
+    ViewData["Title"] = "Library Staff";
+    Layout = "~/Views/Shared/_LibraryManagerLayout.cshtml";
+}
+
+<div class="container-fluid py-4">
+
+    <h2 class="lms-page-title">My Library Staff</h2>
+    <p class="text-muted">
+        Activate or deactivate staff assigned to your library.
+    </p>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="lms-panel">
+                <small>Total Staff</small>
+                <h2>@Model.TotalStaff</h2>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="lms-panel">
+                <small>Active</small>
+                <h2>@Model.ActiveStaff</h2>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="lms-panel">
+                <small>Inactive</small>
+                <h2>@Model.InactiveStaff</h2>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="lms-panel">
+
+        <div class="table-responsive">
+
+            <table class="table align-middle">
+
+                <thead>
+                    <tr>
+                        <th>Staff ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Library</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @foreach (var x in Model.StaffMembers)
+                    {
+                        <tr>
+                            <td>#@x.StaffId</td>
+                            <td>@x.FullName</td>
+                            <td>@x.Email</td>
+                            <td>@x.LibraryName</td>
+
+                            <td>
+                                <span class="badge @(x.IsActive ? "bg-success" : "bg-secondary")">
+                                    @(x.IsActive ? "Active" : "Inactive")
+                                </span>
+                            </td>
+
+                            <td>
+                                <form asp-action="ChangeStaffStatus" method="post">
+
+                                    @Html.AntiForgeryToken()
+
+                                    <input type="hidden"
+                                           name="targetUserId"
+                                           value="@x.UserId" />
+
+                                    <input type="hidden"
+                                           name="isActive"
+                                           value="@(!x.IsActive ? "true" : "false")" />
+
+                                    <button class="btn btn-sm @(x.IsActive ? "btn-outline-danger" : "btn-outline-success")"
+                                            type="submit">
+                                        @(x.IsActive ? "Deactivate" : "Activate")
+                                    </button>
+
+                                </form>
+                            </td>
+                        </tr>
+                    }
+
+                    @{
+                        var hasStaff = (
+                            from staff in Model.StaffMembers
+                            select staff
+                        ).Any();
+                    }
+
+                    @if (!hasStaff)
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center text-muted">
+                                No staff assigned to this library.
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>

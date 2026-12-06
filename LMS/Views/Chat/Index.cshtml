@@ -1,0 +1,703 @@
+﻿@model Model.ViewModels.ChatIndexViewModel
+
+@{
+    ViewData["Title"] = "Team Chat";
+
+    var lastMessageId = Model.Messages.Any()
+        ? Model.Messages.Max(x => x.MessageId)
+        : 0;
+}
+
+<style>
+    .chat-page {
+        color: #173f35;
+    }
+
+    .chat-heading {
+        font-weight: 750;
+        color: #173f35;
+    }
+
+    .chat-subtitle {
+        color: #718078;
+        font-size: 14px;
+    }
+
+    .chat-shell {
+        display: grid;
+        grid-template-columns: 320px minmax(0, 1fr);
+        gap: 18px;
+        min-height: 650px;
+    }
+
+    .chat-panel {
+        background: #fff;
+        border: 1px solid #e3ebe5;
+        border-radius: 17px;
+        box-shadow: 0 5px 20px rgba(23,63,53,.055);
+        overflow: hidden;
+    }
+
+    .chat-panel-heading {
+        padding: 20px;
+        border-bottom: 1px solid #e9efeb;
+    }
+
+        .chat-panel-heading h5 {
+            margin: 0;
+            color: #173f35;
+            font-weight: 750;
+        }
+
+    .chat-contact-list {
+        padding: 10px;
+        max-height: 590px;
+        overflow-y: auto;
+    }
+
+    .chat-contact {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 13px;
+        margin-bottom: 7px;
+        border-radius: 12px;
+        text-decoration: none;
+        color: #173f35;
+        background: #f7f9f7;
+        transition: .2s ease;
+    }
+
+        .chat-contact:hover {
+            background: #edf4ef;
+            color: #173f35;
+        }
+
+        .chat-contact.selected {
+            background: #173f35;
+            color: #fff;
+        }
+
+    .chat-avatar {
+        width: 43px;
+        height: 43px;
+        min-width: 43px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #dce9df;
+        color: #173f35;
+        font-weight: 800;
+        font-size: 16px;
+    }
+
+    .chat-contact.selected .chat-avatar {
+        background: #c49a58;
+        color: #fff;
+    }
+
+    .chat-contact-info {
+        min-width: 0;
+        flex: 1;
+    }
+
+    .chat-contact-name {
+        font-weight: 750;
+        font-size: 14px;
+        display: block;
+    }
+
+    .chat-contact-detail {
+        display: block;
+        font-size: 11px;
+        opacity: .75;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .chat-unread-badge {
+        min-width: 23px;
+        height: 23px;
+        padding: 0 7px;
+        border-radius: 20px;
+        background: #198754;
+        color: white;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        font-weight: 800;
+    }
+
+    .chat-contact.selected .chat-unread-badge {
+        background: #c49a58;
+    }
+
+    .chat-main {
+        display: flex;
+        flex-direction: column;
+        min-height: 650px;
+    }
+
+    .chat-main-header {
+        padding: 17px 22px;
+        border-bottom: 1px solid #e9efeb;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+        .chat-main-header h5 {
+            margin: 0;
+            font-weight: 750;
+            color: #173f35;
+        }
+
+    .chat-status {
+        color: #718078;
+        font-size: 12px;
+    }
+
+    .chat-messages {
+        flex: 1;
+        height: 460px;
+        max-height: 460px;
+        overflow-y: auto;
+        padding: 22px;
+        background: #f5f8f5;
+    }
+
+    .chat-message-row {
+        display: flex;
+        margin-bottom: 15px;
+    }
+
+        .chat-message-row.mine {
+            justify-content: flex-end;
+        }
+
+        .chat-message-row.theirs {
+            justify-content: flex-start;
+        }
+
+    .chat-bubble {
+        max-width: 78%;
+        padding: 11px 15px;
+        border-radius: 14px;
+        border: 1px solid #e3ebe5;
+        background: #fff;
+        color: #263b32;
+        box-shadow: 0 2px 7px rgba(0,0,0,.025);
+        overflow-wrap: anywhere;
+    }
+
+    .chat-message-row.mine .chat-bubble {
+        background: #173f35;
+        border-color: #173f35;
+        color: #fff;
+        border-bottom-right-radius: 4px;
+    }
+
+    .chat-message-row.theirs .chat-bubble {
+        border-bottom-left-radius: 4px;
+    }
+
+    .chat-message-meta {
+        font-size: 10px;
+        opacity: .72;
+        margin-bottom: 5px;
+    }
+
+    .chat-message-text {
+        white-space: pre-wrap;
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    .chat-message-time {
+        text-align: right;
+        font-size: 10px;
+        opacity: .65;
+        margin-top: 5px;
+    }
+
+    .chat-compose {
+        padding: 17px;
+        border-top: 1px solid #e9efeb;
+        background: #fff;
+    }
+
+        .chat-compose textarea {
+            resize: none;
+            border: 1px solid #dce7df;
+            border-radius: 12px;
+            padding: 12px;
+            font-size: 14px;
+        }
+
+            .chat-compose textarea:focus {
+                border-color: #173f35;
+                box-shadow: 0 0 0 3px rgba(23,63,53,.09);
+            }
+
+    .chat-send-btn {
+        background: #173f35;
+        border: 1px solid #173f35;
+        color: #fff;
+        border-radius: 11px;
+        padding: 10px 23px;
+        font-weight: 700;
+    }
+
+        .chat-send-btn:hover {
+            background: #245747;
+            color: #fff;
+        }
+
+        .chat-send-btn:disabled {
+            opacity: .6;
+        }
+
+    .chat-empty {
+        height: 100%;
+        min-height: 400px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        color: #718078;
+        padding: 25px;
+    }
+
+    .chat-empty-icon {
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #eaf1ec;
+        color: #173f35;
+        font-size: 30px;
+        margin-bottom: 15px;
+    }
+
+    @@media (max-width: 900px) {
+        .chat-shell {
+            grid-template-columns: 1fr;
+        }
+
+        .chat-contact-list {
+            max-height: 260px;
+        }
+
+        .chat-main {
+            min-height: 550px;
+        }
+
+        .chat-messages {
+            height: 380px;
+            max-height: 380px;
+        }
+    }
+
+    @@media (max-width: 575px) {
+        .chat-bubble {
+            max-width: 90%;
+        }
+    }
+</style>
+
+<div class="chat-page">
+
+    <div class="mb-4">
+        <h2 class="chat-heading mb-1">Team Chat</h2>
+        <p class="chat-subtitle mb-0">
+            Secure internal messaging between Admin, Library Managers and Staff.
+        </p>
+    </div>
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    <div class="chat-shell">
+
+        <div class="chat-panel">
+            <div class="chat-panel-heading">
+                <h5>Contacts</h5>
+                <small class="text-muted">Your available team members</small>
+            </div>
+
+            <div class="chat-contact-list">
+
+                @foreach (var contact in Model.Contacts)
+                {
+                    var selected = Model.SelectedUserId == contact.UserId;
+
+                    <a class="chat-contact @(selected ? "selected" : "")"
+                       href="/Chat?contactId=@contact.UserId"
+                       data-contact-id="@contact.UserId">
+
+                        <div class="chat-avatar">
+                            @(string.IsNullOrWhiteSpace(contact.FullName)
+                                ? "?"
+                                : contact.FullName.Substring(0, 1).ToUpper())
+                        </div>
+
+                        <div class="chat-contact-info">
+                            <span class="chat-contact-name">@contact.FullName</span>
+                            <span class="chat-contact-detail">
+                                @contact.Role · @contact.Email
+                            </span>
+                        </div>
+
+                        <span class="chat-unread-badge"
+                              data-unread-for="@contact.UserId"
+                              style="@(contact.UnreadCount > 0 ? "" : "display:none")">
+                            @contact.UnreadCount
+                        </span>
+                    </a>
+                }
+
+                @if (!Model.Contacts.Any())
+                {
+                    <p class="text-muted text-center py-4">
+                        No available contacts.
+                    </p>
+                }
+
+            </div>
+        </div>
+
+        <div class="chat-panel chat-main">
+
+            @if (Model.SelectedUserId.HasValue)
+            {
+                <div class="chat-main-header">
+                    <div class="chat-avatar">
+                        @(string.IsNullOrWhiteSpace(Model.SelectedUserName)
+                            ? "?"
+                            : Model.SelectedUserName.Substring(0, 1).ToUpper())
+                    </div>
+
+                    <div>
+                        <h5>@Model.SelectedUserName</h5>
+                        <div class="chat-status">Team conversation</div>
+                    </div>
+                </div>
+
+                <div class="chat-messages"
+                     id="chatMessages"
+                     data-contact-id="@Model.SelectedUserId"
+                     data-current-user-id="@Model.CurrentUserId"
+                     data-last-message-id="@lastMessageId">
+
+                    @foreach (var message in Model.Messages)
+                    {
+                        var mine = message.SenderUserId == Model.CurrentUserId;
+
+                        <div class="chat-message-row @(mine ? "mine" : "theirs")"
+                             data-message-id="@message.MessageId">
+
+                            <div class="chat-bubble">
+                                <div class="chat-message-meta">
+                                    @message.SenderName
+                                </div>
+
+                                <div class="chat-message-text">
+                                    @message.MessageText
+                                </div>
+
+                                <div class="chat-message-time">
+                                    @message.SentAt.ToLocalTime().ToString("dd MMM, hh:mm tt")
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+                    @if (!Model.Messages.Any())
+                    {
+                        <div class="chat-empty" id="chatStartMessage">
+                            <div class="chat-empty-icon">✉</div>
+                            <h5>Start a conversation</h5>
+                            <p class="mb-0">
+                                Send your first message to @Model.SelectedUserName.
+                            </p>
+                        </div>
+                    }
+                </div>
+
+                <div class="chat-compose">
+
+                    <form id="chatSendForm"
+                          asp-controller="Chat"
+                          asp-action="SendAjax"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden"
+                               name="RecipientUserId"
+                               value="@Model.SelectedUserId" />
+
+                        <div class="input-group">
+
+                            <textarea name="MessageText"
+                                      id="chatMessageInput"
+                                      class="form-control"
+                                      rows="2"
+                                      maxlength="4000"
+                                      placeholder="Write a message..."
+                                      required></textarea>
+
+                            <button type="submit"
+                                    id="chatSendButton"
+                                    class="chat-send-btn">
+                                Send
+                            </button>
+
+                        </div>
+
+                        <div class="text-end mt-1">
+                            <small class="text-muted">
+                                Press Enter to send · Shift + Enter for a new line
+                            </small>
+                        </div>
+                    </form>
+
+                    <div id="chatError"
+                         class="text-danger small mt-2"
+                         style="display:none"></div>
+                </div>
+            }
+            else
+            {
+                <div class="chat-empty">
+                    <div class="chat-empty-icon">✉</div>
+                    <h5>Select a contact</h5>
+                    <p class="mb-0">
+                        Choose someone from your contacts to start messaging.
+                    </p>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (() => {
+            const messagesElement = document.getElementById("chatMessages");
+            const formElement = document.getElementById("chatSendForm");
+            const inputElement = document.getElementById("chatMessageInput");
+            const buttonElement = document.getElementById("chatSendButton");
+            const errorElement = document.getElementById("chatError");
+
+            if (
+                !(messagesElement instanceof HTMLDivElement) ||
+                !(formElement instanceof HTMLFormElement) ||
+                !(inputElement instanceof HTMLTextAreaElement) ||
+                !(buttonElement instanceof HTMLButtonElement) ||
+                !(errorElement instanceof HTMLDivElement)
+            ) {
+                return;
+            }
+
+            const messagesBox = messagesElement;
+            const chatForm = formElement;
+            const messageInput = inputElement;
+            const sendButton = buttonElement;
+            const errorBox = errorElement;
+
+            const contactId = messagesBox.dataset.contactId || "0";
+            const currentUserId = Number(messagesBox.dataset.currentUserId || "0");
+
+            let lastMessageId = Number(messagesBox.dataset.lastMessageId || "0");
+            let isChecking = false;
+
+            function scrollToBottom() {
+                messagesBox.scrollTop = messagesBox.scrollHeight;
+            }
+
+            function updateUnreadCounts(counts = Object()) {
+                const badges = document.querySelectorAll("[data-unread-for]");
+
+                for (let i = 0; i < badges.length; i++) {
+                    const badge = badges[i];
+
+                    if (!(badge instanceof HTMLElement)) continue;
+
+                    const id = badge.dataset.unreadFor || "";
+                    const count = Number(counts[id] || 0);
+
+                    badge.textContent = String(count);
+                    badge.style.display = count > 0 ? "inline-flex" : "none";
+                }
+            }
+
+            function addMessage(message = Object()) {
+                if (!message) return;
+
+                const messageId = Number(message.messageId);
+
+                if (
+                    !Number.isFinite(messageId) ||
+                    messagesBox.querySelector('[data-message-id="' + messageId + '"]')
+                ) {
+                    return;
+                }
+
+                const startMessage = document.getElementById("chatStartMessage");
+
+                if (startMessage) {
+                    startMessage.remove();
+                }
+
+                const mine = Number(message.senderUserId) === currentUserId;
+
+                const row = document.createElement("div");
+                row.className = "chat-message-row " + (mine ? "mine" : "theirs");
+                row.dataset.messageId = String(messageId);
+
+                const bubble = document.createElement("div");
+                bubble.className = "chat-bubble";
+
+                const meta = document.createElement("div");
+                meta.className = "chat-message-meta";
+                meta.textContent = message.senderName || "Team Member";
+
+                const textElement = document.createElement("div");
+                textElement.className = "chat-message-text";
+                textElement.textContent = message.messageText || "";
+
+                const time = document.createElement("div");
+                time.className = "chat-message-time";
+
+                const sentDate = new Date(message.sentAt);
+
+                time.textContent = Number.isNaN(sentDate.getTime())
+                    ? ""
+                    : sentDate.toLocaleString([], {
+                        day: "2-digit",
+                        month: "short",
+                        hour: "2-digit",
+                        minute: "2-digit"
+                    });
+
+                bubble.append(meta, textElement, time);
+                row.appendChild(bubble);
+                messagesBox.appendChild(row);
+
+                lastMessageId = Math.max(lastMessageId, messageId);
+                messagesBox.dataset.lastMessageId = String(lastMessageId);
+
+                scrollToBottom();
+            }
+
+            async function checkMessages() {
+                if (isChecking) return;
+
+                isChecking = true;
+
+                try {
+                    const response = await fetch(
+                        "/Chat/Updates?contactId=" +
+                        encodeURIComponent(contactId) +
+                        "&lastMessageId=" + lastMessageId,
+                        {
+                            cache: "no-store",
+                            headers: {
+                                "X-Requested-With": "XMLHttpRequest"
+                            }
+                        }
+                    );
+
+                    if (!response.ok) return;
+
+                    const data = await response.json();
+
+                    if (Array.isArray(data.messages)) {
+                        for (let i = 0; i < data.messages.length; i++) {
+                            addMessage(data.messages[i]);
+                        }
+                    }
+
+                    updateUnreadCounts(data.unreadCounts || {});
+                }
+                catch (err) {
+                    console.error("Chat update error:", err);
+                }
+                finally {
+                    isChecking = false;
+                }
+            }
+
+            chatForm.addEventListener("submit", async function (event) {
+                event.preventDefault();
+
+                const messageText = messageInput.value.trim();
+
+                if (!messageText || sendButton.disabled) return;
+
+                sendButton.disabled = true;
+                errorBox.style.display = "none";
+
+                try {
+                    const response = await fetch(chatForm.action, {
+                        method: "POST",
+                        body: new FormData(chatForm),
+                        headers: {
+                            "X-Requested-With": "XMLHttpRequest"
+                        }
+                    });
+
+                    const result = await response.json();
+
+                    if (!response.ok || result.success !== true) {
+                        throw new Error(
+                            result.message || "Message could not be sent."
+                        );
+                    }
+
+                    messageInput.value = "";
+
+                    await checkMessages();
+
+                    messageInput.focus();
+                }
+                catch (err) {
+                    errorBox.textContent = err instanceof Error
+                        ? err.message
+                        : "Message could not be sent.";
+
+                    errorBox.style.display = "block";
+                }
+                finally {
+                    sendButton.disabled = false;
+                }
+            });
+
+            messageInput.addEventListener("keydown", function (event) {
+                if (event.key === "Enter" && !event.shiftKey) {
+                    event.preventDefault();
+
+                    if (!sendButton.disabled) {
+                        chatForm.requestSubmit();
+                    }
+                }
+            });
+
+            scrollToBottom();
+            checkMessages();
+
+            window.setInterval(checkMessages, 4000);
+        })();
+    </script>
+}

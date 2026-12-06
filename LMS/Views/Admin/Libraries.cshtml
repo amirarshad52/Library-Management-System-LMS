@@ -1,0 +1,163 @@
+﻿@model Model.ViewModels.LibraryManagementViewModel
+
+@{
+    ViewData["Title"] = "Libraries";
+}
+
+<style>
+    .admin-btn {
+        background: #173f35;
+        color: #fff;
+        border: 1px solid #173f35;
+        border-radius: 7px;
+        padding: 9px 18px;
+        font-weight: 600;
+    }
+
+        .admin-btn:hover {
+            background: #245747;
+            color: #fff;
+        }
+</style>
+
+<div class="container-fluid py-3">
+
+    <h2 class="mb-2" style="color:#173f35;font-weight:750">
+        Library Management
+    </h2>
+
+    <p class="text-muted">
+        Create libraries before assigning Library Managers and Staff.
+    </p>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    <div class="card border-0 shadow-sm p-4 mb-4">
+
+        <h5 class="mb-3">Create Library</h5>
+
+        <form asp-controller="Admin"
+              asp-action="CreateLibrary"
+              method="post">
+
+            @Html.AntiForgeryToken()
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger mb-3">
+            </div>
+
+            <div class="row g-3">
+
+                <div class="col-md-5">
+
+                    <label asp-for="NewLibrary.LibraryName"
+                           class="form-label">
+                        Library Name
+                    </label>
+
+                    <input asp-for="NewLibrary.LibraryName"
+                           class="form-control"
+                           placeholder="Enter library name" />
+
+                    <span asp-validation-for="NewLibrary.LibraryName"
+                          class="text-danger">
+                    </span>
+
+                </div>
+
+                <div class="col-md-5">
+
+                    <label asp-for="NewLibrary.Location"
+                           class="form-label">
+                        Location
+                    </label>
+
+                    <input asp-for="NewLibrary.Location"
+                           class="form-control"
+                           placeholder="Enter location (optional)" />
+
+                    <span asp-validation-for="NewLibrary.Location"
+                          class="text-danger">
+                    </span>
+
+                </div>
+
+                <div class="col-md-2 d-flex align-items-end">
+
+                    <button type="submit"
+                            class="admin-btn w-100">
+                        Create Library
+                    </button>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+    <div class="card border-0 shadow-sm p-4">
+
+        <h5 class="mb-3">
+            Existing Libraries (@Model.Libraries.Count)
+        </h5>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle">
+
+                <thead>
+                    <tr>
+                        <th>Library ID</th>
+                        <th>Library Name</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @if (Model.Libraries.Any())
+                    {
+                        foreach (var library in Model.Libraries)
+                        {
+                            <tr>
+                                <td>@library.LibraryId</td>
+                                <td>@library.LibraryName</td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="2"
+                                class="text-center text-muted py-4">
+                                No libraries created yet.
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,548 @@
+﻿@model Model.ViewModels.ReturnBookPageViewModel
+
+@{
+    ViewData["Title"] = "Return Book";
+
+    var selected = Model.SelectedStudent;
+    var students = Model.Students ?? new List<Model.ViewModels.StudentSearchResultViewModel>();
+    var activeLoans = Model.ActiveLoans ?? new List<Model.ViewModels.LoanListItemViewModel>();
+}
+
+<style>
+    .return-page {
+        background: #f5f7f4;
+        min-height: 100vh;
+        padding: 30px 0 50px;
+        color: #26352b;
+    }
+
+    .page-heading {
+        color: #23372b;
+        font-weight: 700;
+    }
+
+    .page-subtitle {
+        color: #718078;
+    }
+
+    .return-card {
+        background: white;
+        border: 1px solid #e8eee9;
+        border-radius: 14px;
+        padding: 24px;
+        margin-bottom: 22px;
+        box-shadow: 0 4px 15px rgba(25, 55, 35, .05);
+    }
+
+    .section-title {
+        color: #23372b;
+        font-size: 18px;
+        font-weight: 700;
+        margin-bottom: 18px;
+    }
+
+    .section-number {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: #34734c;
+        color: white;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        margin-right: 9px;
+    }
+
+    .form-label {
+        color: #52645a;
+        font-weight: 600;
+        font-size: 14px;
+    }
+
+    .return-input {
+        width: 100%;
+        border: 1px solid #dfe8e1;
+        border-radius: 8px;
+        min-height: 43px;
+        padding: 10px 13px;
+        color: #26352b;
+        background: white;
+        outline: none;
+    }
+
+        .return-input:focus {
+            border-color: #34734c;
+            box-shadow: 0 0 0 3px rgba(52, 115, 76, .12);
+        }
+
+    .btn-search,
+    .btn-return,
+    .btn-clear {
+        border-radius: 8px;
+        padding: 10px 20px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-block;
+        text-align: center;
+        cursor: pointer;
+    }
+
+    .btn-search,
+    .btn-return {
+        background: #34734c;
+        border: 1px solid #34734c;
+        color: white;
+    }
+
+        .btn-search:hover,
+        .btn-return:hover {
+            background: #245b38;
+            border-color: #245b38;
+            color: white;
+        }
+
+    .btn-clear {
+        background: #e9efea;
+        color: #34483a;
+        border: 1px solid #dce5dd;
+    }
+
+        .btn-clear:hover {
+            background: #dce8de;
+            color: #23372b;
+        }
+
+    .library-banner {
+        background: #edf5ef;
+        border-left: 5px solid #34734c;
+        padding: 17px 20px;
+        border-radius: 8px;
+        margin-bottom: 22px;
+    }
+
+        .library-banner strong {
+            color: #285b3b;
+        }
+
+    .info-label {
+        color: #718078;
+        font-size: 12px;
+        margin-bottom: 5px;
+    }
+
+    .info-value {
+        color: #23372b;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+    .student-info {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 15px;
+    }
+
+    .info-item {
+        background: #f5f8f5;
+        padding: 14px 16px;
+        border-radius: 8px;
+    }
+
+        .info-item small {
+            display: block;
+            color: #718078;
+            margin-bottom: 5px;
+        }
+
+        .info-item strong {
+            color: #263d2d;
+            overflow-wrap: anywhere;
+        }
+
+    .table thead th {
+        background: #edf4ee;
+        color: #294b35;
+        font-weight: 700;
+        font-size: 13px;
+        border-top: none;
+        white-space: nowrap;
+    }
+
+    .table td {
+        padding: 13px;
+        vertical-align: middle;
+        color: #45554b;
+        font-size: 13px;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .status-active {
+        background: #e8f3eb;
+        color: #28633b;
+    }
+
+    .status-overdue {
+        background: #fff0ed;
+        color: #b33b2e;
+    }
+
+    .empty-state {
+        color: #718078;
+        text-align: center;
+        padding: 30px 15px;
+        background: #f7faf7;
+        border: 1px solid #e5ede6;
+        border-radius: 10px;
+    }
+
+        .empty-state h5 {
+            color: #23372b;
+            font-weight: 700;
+        }
+
+    .search-hint {
+        color: #718078;
+        font-size: 12px;
+        margin-top: 7px;
+    }
+
+    .alert-box {
+        padding: 13px 16px;
+        border-radius: 8px;
+        margin-bottom: 16px;
+    }
+
+    .alert-success-custom {
+        background: #eaf5ed;
+        border: 1px solid #cce4d1;
+        color: #28633b;
+    }
+
+    .alert-error-custom {
+        background: #fff0ed;
+        border: 1px solid #f3d0c9;
+        color: #a33327;
+    }
+
+    .alert-warning-custom {
+        background: #fff5df;
+        border: 1px solid #f0dfb7;
+        color: #805b12;
+    }
+
+    .return-table-wrap {
+        overflow-x: auto;
+    }
+
+    @@media (max-width: 767px) {
+        .return-card {
+            padding: 17px;
+        }
+
+        .student-info {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="return-page">
+    <div class="container">
+
+        <!-- PAGE HEADER -->
+        <div class="mb-4">
+            <h2 class="page-heading mt-3">Return Book</h2>
+
+            <p class="page-subtitle">
+                Search for a student or book copy and process an active book return.
+            </p>
+        </div>
+
+        <!-- RESULT MESSAGES -->
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert-box alert-success-custom">
+                @TempData["Success"]
+            </div>
+        }
+
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert-box alert-error-custom">
+                @TempData["Error"]
+            </div>
+        }
+
+        <!-- LIBRARY INFORMATION -->
+        <div class="library-banner">
+            <strong>Your Assigned Library:</strong>
+            @(string.IsNullOrWhiteSpace(Model.LibraryName)
+                ? "Not assigned"
+                : Model.LibraryName)
+        </div>
+
+        <!-- SECTION 1: SEARCH -->
+        <div class="return-card">
+
+            <h4 class="section-title">
+                <span class="section-number">1</span>
+                Search Student or Book Copy
+            </h4>
+
+            <form asp-controller="Loans"
+                  asp-action="Return"
+                  method="get">
+
+                <div class="form-row align-items-end">
+
+                    <div class="col-md-9 mb-3">
+                        <label class="form-label">
+                            Student Name, University Email, Student ID or Copy Code
+                        </label>
+
+                        <input type="text"
+                               name="search"
+                               value="@Model.Search"
+                               class="return-input"
+                               maxlength="256"
+                               placeholder="Enter student details or book copy code" />
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <div class="d-flex flex-wrap" style="gap:8px;">
+
+                            <button type="submit"
+                                    class="btn-search flex-grow-1">
+                                Search
+                            </button>
+
+                            <a asp-controller="Loans"
+                               asp-action="Return"
+                               class="btn-clear">
+                                Clear
+                            </a>
+
+                        </div>
+                    </div>
+
+                </div>
+            </form>
+
+            <!-- SEARCH RESULTS -->
+            @if (!string.IsNullOrWhiteSpace(Model.Search) && selected == null)
+            {
+                <hr />
+
+                <h5 class="section-title">
+                    Search Results
+                </h5>
+
+                @if (students.Any())
+                {
+                    <div class="return-table-wrap">
+                        <table class="table table-hover">
+
+                            <thead>
+                                <tr>
+                                    <th>Student ID</th>
+                                    <th>Student Name</th>
+                                    <th>University Email</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                @foreach (var student in students)
+                                {
+                                    <tr>
+                                        <td>@student.StudentId</td>
+
+                                        <td>@student.StudentName</td>
+
+                                        <td>@student.UniversityEmail</td>
+
+                                        <td>
+                                            <a asp-controller="Loans"
+                                               asp-action="Return"
+                                               asp-route-search="@Model.Search"
+                                               asp-route-studentId="@student.StudentId"
+                                               class="btn btn-sm btn-outline-success">
+                                                Select Student
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="empty-state">
+                        <h5>No Matching Result Found</h5>
+
+                        <p class="mb-0">
+                            No student with active loans or active book copy
+                            was found in your assigned library.
+                            Check the student details or Copy Code and try again.
+                        </p>
+                    </div>
+                }
+            }
+
+        </div>
+
+        @if (selected != null)
+        {
+            <!-- SECTION 2: STUDENT DETAILS -->
+            <div class="return-card">
+
+                <h4 class="section-title">
+                    <span class="section-number">2</span>
+                    Student Details
+                </h4>
+
+                <div class="student-info">
+
+                    <div class="info-item">
+                        <small>Student Name</small>
+                        <strong>@selected.StudentName</strong>
+                    </div>
+
+                    <div class="info-item">
+                        <small>University Email</small>
+                        <strong>@selected.UniversityEmail</strong>
+                    </div>
+
+                    <div class="info-item">
+                        <small>Student ID</small>
+                        <strong>@selected.StudentId</strong>
+                    </div>
+
+                    <div class="info-item">
+                        <small>Assigned Library</small>
+                        <strong>@Model.LibraryName</strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- SECTION 3: ACTIVE LOANS -->
+            <div class="return-card">
+
+                <h4 class="section-title">
+                    <span class="section-number">3</span>
+                    Active Loans to Return
+                </h4>
+
+                @if (activeLoans.Any())
+                {
+                    <div class="return-table-wrap">
+
+                        <table class="table table-hover">
+
+                            <thead>
+                                <tr>
+                                    <th>Loan ID</th>
+                                    <th>Book Title</th>
+                                    <th>Copy Code</th>
+                                    <th>Issue Date</th>
+                                    <th>Due Date</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                @foreach (var loan in activeLoans)
+                                {
+                                    var overdue =
+                                        loan.DueDate < DateOnly.FromDateTime(DateTime.Today);
+
+                                    <tr>
+
+                                        <td>#@loan.LoanId</td>
+
+                                        <td>@loan.BookTitle</td>
+
+                                        <td>@loan.CopyCode</td>
+
+                                        <td>
+                                            @loan.IssueDate.ToString("dd MMM yyyy")
+                                        </td>
+
+                                        <td>
+                                            @loan.DueDate.ToString("dd MMM yyyy")
+                                        </td>
+
+                                        <td>
+                                            <span class="status-badge @(overdue ? "status-overdue" : "status-active")">
+                                                @(overdue ? "Overdue" : "Active")
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            <form asp-controller="Loans"
+                                                  asp-action="Return"
+                                                  method="post"
+                                                  onsubmit="return confirm('Are you sure you want to return this book?');">
+
+                                                @Html.AntiForgeryToken()
+
+                                                <input type="hidden"
+                                                       name="loanId"
+                                                       value="@loan.LoanId" />
+
+                                                <input type="hidden"
+                                                       name="search"
+                                                       value="@Model.Search" />
+
+                                                <input type="hidden"
+                                                       name="studentId"
+                                                       value="@selected.StudentId" />
+
+                                                <button type="submit"
+                                                        class="btn-return">
+                                                    Return Book
+                                                </button>
+
+                                            </form>
+                                        </td>
+
+                                    </tr>
+                                }
+                            </tbody>
+
+                        </table>
+
+                    </div>
+                }
+                else
+                {
+                    <div class="empty-state">
+                        <h5>No Active Loans</h5>
+
+                        <p class="mb-0">
+                            This student has no active loans in your assigned library.
+                        </p>
+                    </div>
+                }
+
+            </div>
+        }
+
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

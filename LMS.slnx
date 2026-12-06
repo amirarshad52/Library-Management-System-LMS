@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="BLL/BLL.csproj" />
+  <Project Path="DAL/DAL.csproj" />
+  <Project Path="LMS/LMS.csproj" />
+  <Project Path="Model/Model.csproj" />
+</Solution>

@@ -1,0 +1,278 @@
+﻿@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+
+    var isDashboard = currentController.Equals("Student", StringComparison.OrdinalIgnoreCase) && currentAction.Equals("Index", StringComparison.OrdinalIgnoreCase);
+    var isLibraries = currentAction.Equals("Libraries", StringComparison.OrdinalIgnoreCase);
+    var isBooks = currentAction.Equals("Books", StringComparison.OrdinalIgnoreCase);
+    var isAdmins = currentAction.Equals("Admins", StringComparison.OrdinalIgnoreCase);
+    var isReports = currentAction.Equals("Reports", StringComparison.OrdinalIgnoreCase);
+    var isProfile = currentController.Equals("Student", StringComparison.OrdinalIgnoreCase) && currentAction.Equals("Profile", StringComparison.OrdinalIgnoreCase);
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>@ViewData["Title"] - LMS Student</title>
+
+    <link rel="icon" type="image/x-icon" href="~/favicon.ico" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/lms-dashboard.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/custom-3d.css" asp-append-version="true" />
+
+    <style>
+        body {
+            background: #f5f7f4;
+        }
+
+        .roleadmin-header {
+            background: #ffffff;
+            border-bottom: 1px solid #e5ece8;
+            box-shadow: 0 3px 14px rgba(20, 55, 43, 0.05);
+        }
+
+            .roleadmin-header .navbar > .container {
+                max-width: 1500px;
+                padding-left: 28px;
+                padding-right: 28px;
+            }
+
+        .roleadmin-brand {
+            display: flex !important;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            white-space: nowrap;
+            margin-right: 25px;
+        }
+
+            .roleadmin-brand img {
+                width: 43px;
+                height: 43px;
+                object-fit: contain;
+            }
+
+            .roleadmin-brand span {
+                color: #173f35;
+                font-size: 23px;
+                font-weight: 750;
+            }
+
+        .roleadmin-nav {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 22px;
+            margin: 0 auto;
+        }
+
+            .roleadmin-nav .nav-link {
+                color: #40534a;
+                font-size: 13px;
+                font-weight: 600;
+                padding: 12px 3px;
+                white-space: nowrap;
+                transition: all 0.2s ease;
+            }
+
+                .roleadmin-nav .nav-link:hover {
+                    color: #173f35;
+                }
+
+                .roleadmin-nav .nav-link.active {
+                    color: #173f35 !important;
+                    font-weight: 750;
+                    text-decoration: underline;
+                    text-decoration-color: #a17b43;
+                    text-decoration-thickness: 2px;
+                    text-underline-offset: 6px;
+                }
+
+        .roleadmin-account {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-left: 20px;
+        }
+
+        .roleadmin-account-name {
+            color: #40534a;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .roleadmin-profile {
+            background: #173f35;
+            color: #fff !important;
+            border: 1px solid #173f35;
+            border-radius: 25px;
+            padding: 8px 17px;
+            font-size: 12px;
+            font-weight: 600;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+            .roleadmin-profile:hover {
+                background: #245747;
+                border-color: #245747;
+            }
+
+        .roleadmin-logout {
+            background: #ffffff;
+            color: #173f35;
+            border: 1px solid #173f35;
+            border-radius: 25px;
+            padding: 8px 17px;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+            .roleadmin-logout:hover {
+                background: #edf4ef;
+                color: #173f35;
+            }
+
+        .roleadmin-content {
+            min-height: 65vh;
+            padding-top: 28px;
+            padding-bottom: 40px;
+        }
+
+        .roleadmin-footer {
+            background: #ffffff;
+            border-top: 1px solid #e5ece8;
+            padding: 18px 0;
+            color: #65756d;
+            font-size: 12px;
+        }
+
+            .roleadmin-footer .container {
+                display: flex;
+                justify-content: space-between;
+                gap: 12px;
+                flex-wrap: wrap;
+            }
+
+        @@media (max-width: 1199.98px) {
+            .roleadmin-header .navbar > .container {
+                flex-wrap: wrap;
+            }
+
+            .roleadmin-nav {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 3px;
+                padding-top: 12px;
+                width: 100%;
+            }
+
+            .roleadmin-account {
+                margin: 12px 0;
+                flex-wrap: wrap;
+            }
+        }
+
+        @@media (max-width: 575px) {
+            .roleadmin-header .navbar > .container {
+                padding-left: 15px;
+                padding-right: 15px;
+            }
+
+            .roleadmin-brand img {
+                width: 38px;
+                height: 38px;
+            }
+
+            .roleadmin-brand span {
+                font-size: 21px;
+            }
+        }
+    </style>
+
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+
+<body>
+
+    <header class="roleadmin-header">
+        <nav class="navbar navbar-expand-xl navbar-light">
+            <div class="container">
+
+                <a class="navbar-brand roleadmin-brand"
+                   asp-controller="Student"
+                   asp-action="Index">
+
+                    <img src="~/Image/Logo/LMS_LOGO.png" alt="LMS Logo" />
+                    <span>LMS</span>
+                </a>
+
+                <button class="navbar-toggler"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#roleAdminNavbar"
+                        aria-controls="roleAdminNavbar"
+                        aria-expanded="false"
+                        aria-label="Toggle navigation">
+
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="roleAdminNavbar">
+
+                    <ul class="navbar-nav roleadmin-nav"><li class="nav-item"><a class="nav-link" href="/Student">Dashboard</a></li><li class="nav-item"><a class="nav-link" href="/Student/MyBorrowedBooks">My Borrowed Books</a></li><li class="nav-item"><a class="nav-link" href="/Student/History">History</a></li><li class="nav-item"><a class="nav-link" href="/Student/Books">Book Catalogue</a></li></ul>
+
+                    <div class="roleadmin-account">
+
+                        <a class="roleadmin-profile"
+                           asp-controller="Student"
+                           asp-action="Profile">
+                            Profile
+                        </a>
+
+                        <form asp-controller="Account"
+                              asp-action="Logout"
+                              method="post"
+                              class="m-0">
+
+                            @Html.AntiForgeryToken()
+
+                            <button type="submit" class="roleadmin-logout">
+                                Logout
+                            </button>
+                        </form>
+
+                    </div>
+
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="roleadmin-content">
+        <div class="container-fluid px-4">
+            @RenderBody()
+        </div>
+    </main>
+
+    <footer class="roleadmin-footer">
+        <div class="container">
+            <span>© @DateTime.Now.Year LMS. All Rights Reserved.</span>
+            <span>University Library Management System — Library Management</span>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>

@@ -1,0 +1,443 @@
+﻿@model Model.ViewModels.BookFormViewModel
+
+@{
+    ViewData["Title"] = "Create Book & Copies";
+}
+
+<style>
+    .book-create-page {
+        background: #f5f7f4;
+        min-height: 100vh;
+        padding: 30px 15px 50px;
+    }
+
+    .book-create-container {
+        max-width: 1050px;
+        margin: 0 auto;
+    }
+
+    .book-page-heading {
+        margin-bottom: 25px;
+    }
+
+        .book-page-heading h2 {
+            color: #173f35;
+            font-weight: 750;
+            margin-bottom: 7px;
+        }
+
+        .book-page-heading p {
+            color: #6c7771;
+            margin: 0;
+        }
+
+    .book-form-card {
+        background: #fff;
+        border-radius: 15px;
+        padding: 28px;
+        margin-bottom: 22px;
+        box-shadow: 0 5px 22px rgba(20, 55, 43, .07);
+        border: 1px solid #e8eee9;
+    }
+
+    .book-section-title {
+        color: #173f35;
+        font-size: 19px;
+        font-weight: 700;
+        padding-bottom: 13px;
+        margin-bottom: 22px;
+        border-bottom: 1px solid #e8eee9;
+    }
+
+    .book-create-page .form-label {
+        color: #34463d;
+        font-weight: 650;
+        margin-bottom: 7px;
+    }
+
+    .book-create-page .form-control,
+    .book-create-page .form-select {
+        min-height: 45px;
+        border: 1px solid #dce5de;
+        border-radius: 8px;
+    }
+
+    .book-create-page textarea.form-control {
+        min-height: 120px;
+    }
+
+    .book-create-page .form-control:focus,
+    .book-create-page .form-select:focus {
+        border-color: #c49a58;
+        box-shadow: 0 0 0 .2rem rgba(196, 154, 88, .14);
+    }
+
+    .assigned-library-box {
+        background: #f1f6f2;
+        border: 1px solid #dce9df;
+        border-left: 4px solid #c49a58;
+        border-radius: 9px;
+        padding: 15px 17px;
+        color: #173f35;
+    }
+
+        .assigned-library-box strong {
+            display: block;
+            margin-bottom: 4px;
+        }
+
+    .cover-upload-box {
+        border: 2px dashed #cbd9ce;
+        border-radius: 12px;
+        padding: 22px;
+        background: #fbfdfb;
+    }
+
+    .cover-preview {
+        width: 125px;
+        height: 165px;
+        object-fit: cover;
+        border-radius: 8px;
+        border: 1px solid #dce5de;
+        background: #f1f4f1;
+        display: none;
+        margin-top: 15px;
+    }
+
+    .quantity-note {
+        color: #738078;
+        font-size: 13px;
+        margin-top: 6px;
+    }
+
+    .book-primary-btn {
+        background: #173f35;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        padding: 12px 23px;
+        font-weight: 650;
+    }
+
+        .book-primary-btn:hover {
+            background: #102d26;
+            color: #fff;
+        }
+
+    .book-secondary-btn {
+        background: #eef2ee;
+        color: #173f35;
+        border: 1px solid #dce5de;
+        border-radius: 8px;
+        padding: 12px 20px;
+        font-weight: 650;
+        text-decoration: none;
+    }
+
+        .book-secondary-btn:hover {
+            background: #e2eae3;
+            color: #102d26;
+        }
+
+    .required-star {
+        color: #bd4545;
+    }
+
+    @@media (max-width: 767px) {
+        .book-form-card {
+            padding: 19px;
+        }
+
+        .book-create-page {
+            padding: 20px 10px 35px;
+        }
+    }
+</style>
+
+<div class="book-create-page">
+    <div class="book-create-container">
+
+        <div class="book-page-heading">
+            <h2>Create Book & Physical Copies</h2>
+            <p>
+                Add a new book to the shared catalogue and create its physical
+                copies for your assigned library in one step.
+            </p>
+        </div>
+
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger">
+                @TempData["ErrorMessage"]
+            </div>
+        }
+
+        <form asp-controller="Books"
+              asp-action="Create"
+              method="post"
+              enctype="multipart/form-data">
+
+            @Html.AntiForgeryToken()
+
+            <div asp-validation-summary="ModelOnly"
+                 class="alert alert-danger"
+                 role="alert"></div>
+
+            <!-- BOOK INFORMATION -->
+            <div class="book-form-card">
+
+                <h4 class="book-section-title">
+                    <i class="bi bi-book me-2"></i>
+                    Book Information
+                </h4>
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <label asp-for="Title" class="form-label">
+                            Book Title <span class="required-star">*</span>
+                        </label>
+
+                        <input asp-for="Title"
+                               class="form-control"
+                               placeholder="Enter book title"
+                               maxlength="255" />
+
+                        <span asp-validation-for="Title"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Author" class="form-label">
+                            Author <span class="required-star">*</span>
+                        </label>
+
+                        <input asp-for="Author"
+                               class="form-control"
+                               placeholder="Enter author name"
+                               maxlength="150" />
+
+                        <span asp-validation-for="Author"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Isbn" class="form-label">
+                            ISBN
+                        </label>
+
+                        <input asp-for="Isbn"
+                               class="form-control"
+                               placeholder="Enter ISBN (optional)"
+                               maxlength="20" />
+
+                        <span asp-validation-for="Isbn"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Publisher" class="form-label">
+                            Publisher
+                        </label>
+
+                        <input asp-for="Publisher"
+                               class="form-control"
+                               placeholder="Enter publisher (optional)"
+                               maxlength="150" />
+
+                        <span asp-validation-for="Publisher"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="Description" class="form-label">
+                            Description
+                        </label>
+
+                        <textarea asp-for="Description"
+                                  class="form-control"
+                                  rows="4"
+                                  placeholder="Enter book description (optional)"></textarea>
+
+                        <span asp-validation-for="Description"
+                              class="text-danger"></span>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- COVER IMAGE -->
+            <div class="book-form-card">
+
+                <h4 class="book-section-title">
+                    <i class="bi bi-image me-2"></i>
+                    Book Cover
+                </h4>
+
+                <div class="cover-upload-box">
+
+                    <label for="coverImage" class="form-label">
+                        Upload Cover Image
+                    </label>
+
+                    <input type="file"
+                           id="coverImage"
+                           name="coverImage"
+                           class="form-control"
+                           accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" />
+
+                    <div class="quantity-note">
+                        Allowed formats: JPG, JPEG, PNG and WebP.
+                        Maximum file size: 2 MB.
+                    </div>
+
+                    <span id="coverImageError"
+                          class="text-danger small d-block mt-2"></span>
+
+                    <img id="coverPreview"
+                         class="cover-preview"
+                         alt="Book cover preview" />
+                </div>
+
+            </div>
+
+            <!-- LIBRARY AND QUANTITY -->
+            <div class="book-form-card">
+
+                <h4 class="book-section-title">
+                    <i class="bi bi-building me-2"></i>
+                    Library & Copy Quantity
+                </h4>
+
+                <div class="row g-4">
+
+                    <div class="col-md-7">
+
+                        <div class="assigned-library-box">
+                            <strong>
+                                <i class="bi bi-geo-alt me-2"></i>
+                                Assigned Library
+                            </strong>
+
+                            <span>
+                                @(string.IsNullOrWhiteSpace(Model.AssignedLibraryName)
+                                    ? "Your assigned library"
+                                    : Model.AssignedLibraryName)
+                            </span>
+
+                            <div class="quantity-note">
+                                Copies will automatically be created in your
+                                assigned library.
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-5">
+
+                        <label asp-for="TotalQuantity" class="form-label">
+                            Number of Physical Copies
+                            <span class="required-star">*</span>
+                        </label>
+
+                        <input asp-for="TotalQuantity"
+                               type="number"
+                               class="form-control"
+                               min="1"
+                               max="500"
+                               step="1" />
+
+                        <span asp-validation-for="TotalQuantity"
+                              class="text-danger"></span>
+
+                        <div class="quantity-note">
+                            Minimum 1 and maximum 500 copies.
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- ACTIONS -->
+            <div class="d-flex flex-wrap justify-content-end gap-2">
+
+                <a asp-controller="Books"
+                   asp-action="Index"
+                   class="book-secondary-btn">
+                    Cancel
+                </a>
+
+                <button type="submit" class="book-primary-btn">
+                    <i class="bi bi-check-circle me-2"></i>
+                    Save Book & Create Copies
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const fileInput = document.getElementById("coverImage");
+        const preview = document.getElementById("coverPreview");
+        const error = document.getElementById("coverImageError");
+
+        // Confirm all required elements exist and have the correct types.
+        if (!(fileInput instanceof HTMLInputElement) ||
+            !(preview instanceof HTMLImageElement) ||
+            !(error instanceof HTMLElement)) {
+            return;
+        }
+
+        const allowedExtensions = [".jpg", ".jpeg", ".png", ".webp"];
+        const maxSize = 2 * 1024 * 1024;
+
+        fileInput.addEventListener("change", function () {
+
+            error.textContent = "";
+            preview.style.display = "none";
+            preview.removeAttribute("src");
+
+            const file = fileInput.files?.[0];
+
+            if (!file) {
+                return;
+            }
+
+            const extension =
+                file.name.substring(file.name.lastIndexOf(".")).toLowerCase();
+
+            if (!allowedExtensions.includes(extension)) {
+                error.textContent =
+                    "Only JPG, JPEG, PNG and WebP images are allowed.";
+
+                fileInput.value = "";
+                return;
+            }
+
+            if (file.size > maxSize) {
+                error.textContent =
+                    "Cover image size must not exceed 2 MB.";
+
+                fileInput.value = "";
+                return;
+            }
+
+            const reader = new FileReader();
+
+            reader.onload = function () {
+                if (typeof reader.result === "string") {
+                    preview.src = reader.result;
+                    preview.style.display = "block";
+                }
+            };
+
+            reader.readAsDataURL(file);
+        });
+    });
+</script>

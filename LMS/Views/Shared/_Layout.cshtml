@@ -1,0 +1,310 @@
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+
+    var isHomeActive =
+        currentController.Equals("Home", StringComparison.OrdinalIgnoreCase) &&
+        currentAction.Equals("Index", StringComparison.OrdinalIgnoreCase);
+
+    var isPrivacyActive =
+        currentController.Equals("Home", StringComparison.OrdinalIgnoreCase) &&
+        currentAction.Equals("Privacy", StringComparison.OrdinalIgnoreCase);
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>@ViewData["Title"] - LMS</title>
+
+    <link rel="icon" type="image/x-icon" href="~/favicon.ico" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/custom-3d.css" asp-append-version="true" />
+
+    <style>
+        .lms-header .navbar > .container {
+            max-width: 1440px;
+            padding-left: 28px;
+            padding-right: 28px;
+        }
+
+        .lms-brand {
+            display: flex !important;
+            align-items: center;
+            gap: 9px;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+            .lms-brand img {
+                width: 43px;
+                height: 43px;
+                object-fit: contain;
+            }
+
+            .lms-brand span {
+                font-size: 23px;
+                font-weight: 750;
+                color: #173f35;
+            }
+
+        .lms-main-nav {
+            display: flex;
+            align-items: center;
+            gap: 27px;
+            margin: 0 auto;
+        }
+
+            .lms-main-nav .nav-link {
+                color: #40534a;
+                font-size: 14px;
+                font-weight: 500;
+                padding: 10px 3px;
+            }
+
+                .lms-main-nav .nav-link:hover,
+                .lms-main-nav .nav-link.active {
+                    color: #173f35 !important;
+                }
+
+                .lms-main-nav .nav-link.active {
+                    font-weight: 700;
+                    text-decoration: underline;
+                    text-decoration-thickness: 2px;
+                    text-underline-offset: 6px;
+                }
+
+        .lms-login-area {
+            display: flex;
+            align-items: center;
+            margin-left: 22px;
+        }
+
+            .lms-login-area .login-button {
+                background: #173f35;
+                color: white !important;
+                border: 1px solid #173f35;
+                border-radius: 30px;
+                padding: 9px 22px;
+                min-width: 85px;
+                font-size: 13px;
+                font-weight: 600;
+                text-decoration: none;
+            }
+
+                .lms-login-area .login-button:hover {
+                    background: #245747;
+                    border-color: #245747;
+                }
+
+        .lms-footer {
+            padding-top: 24px !important;
+            padding-bottom: 12px !important;
+        }
+
+            .lms-footer .footer-main {
+                gap: 24px !important;
+                padding-top: 0 !important;
+                padding-bottom: 18px !important;
+            }
+
+            .lms-footer .footer-brand-name img {
+                width: 38px;
+                height: 38px;
+                object-fit: contain;
+            }
+
+            .lms-footer .footer-brand p {
+                margin-top: 9px !important;
+                line-height: 1.6;
+            }
+
+            .lms-footer .footer-links h5,
+            .lms-footer .footer-social h5 {
+                margin-bottom: 10px !important;
+            }
+
+            .lms-footer .footer-links a {
+                margin-bottom: 6px !important;
+            }
+
+            .lms-footer .footer-bottom {
+                padding-top: 12px !important;
+                margin-top: 0 !important;
+            }
+
+                .lms-footer .footer-bottom p {
+                    margin-bottom: 0 !important;
+                    line-height: 1.5;
+                }
+
+        @@media (max-width: 1199.98px) {
+            .lms-header .navbar > .container {
+                flex-wrap: wrap;
+            }
+
+            .lms-main-nav {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 6px;
+                padding-top: 12px;
+                width: 100%;
+            }
+
+            .lms-login-area {
+                margin: 12px 0;
+            }
+        }
+
+        @@media (max-width: 575px) {
+            .lms-header .navbar > .container {
+                padding-left: 15px;
+                padding-right: 15px;
+            }
+
+            .lms-brand img {
+                width: 38px;
+                height: 38px;
+            }
+
+            .lms-brand span {
+                font-size: 21px;
+            }
+        }
+    </style>
+
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+
+<body>
+
+    <header class="lms-header">
+        <nav class="navbar navbar-expand-xl navbar-light">
+            <div class="container">
+
+                <a class="navbar-brand lms-brand"
+                   asp-controller="Home"
+                   asp-action="Index">
+
+                    <img src="~/Image/Logo/LMS_LOGO.png" alt="LMS Logo" />
+                    <span>LMS</span>
+                </a>
+
+                <button class="navbar-toggler"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#publicNavbar"
+                        aria-controls="publicNavbar"
+                        aria-expanded="false"
+                        aria-label="Toggle navigation">
+
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="publicNavbar">
+
+                    <ul class="navbar-nav lms-main-nav">
+
+                        <li class="nav-item">
+                            <a class="nav-link @(isHomeActive ? "active" : "")"
+                               asp-controller="Home"
+                               asp-action="Index">
+                                Home
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link @(isPrivacyActive ? "active" : "")"
+                               asp-controller="Home"
+                               asp-action="Privacy">
+                                Privacy Policy
+                            </a>
+                        </li>
+
+                    </ul>
+
+                    <div class="lms-login-area">
+                        <a class="btn login-button"
+                           asp-controller="Account"
+                           asp-action="Login">
+                            Login
+                            <span aria-hidden="true">→</span>
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        @RenderBody()
+    </main>
+
+    <footer class="lms-footer">
+        <div class="container">
+
+            <div class="footer-main">
+
+                <div class="footer-brand">
+                    <div class="footer-brand-name">
+                        <img src="~/Image/Logo/LMS_LOGO.png" alt="LMS Logo" />
+                        <span>LMS</span>
+                    </div>
+
+                    <p>
+                        University Library Management System.
+                        Discover academic books, explore learning resources
+                        and stay connected with your university library.
+                    </p>
+                </div>
+
+                <div class="footer-links">
+                    <h5>Quick Links</h5>
+
+                    <a asp-controller="Home" asp-action="Privacy">
+                        Privacy Policy
+                    </a>
+                </div>
+
+                <div class="footer-social">
+                    <h5>Connect With Me</h5>
+
+                    <a href="https://github.com/amirarshad52"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="social-link">
+
+                        <span>GitHub</span>
+                    </a>
+
+                    <a href="https://www.linkedin.com/in/amir-arshad-40531725a"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="social-link">
+
+                        <span>LinkedIn</span>
+                    </a>
+                </div>
+
+            </div>
+
+            <div class="footer-bottom">
+                <p>© @DateTime.Now.Year LMS. All Rights Reserved.</p>
+                <p>University Library Management System</p>
+            </div>
+
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>

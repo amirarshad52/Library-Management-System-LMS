@@ -1,0 +1,1006 @@
+﻿@model Model.ViewModels.DashboardViewModel
+
+@using System.Text.Json
+
+@{
+    ViewData["Title"] = "Staff Dashboard";
+
+    var library = Model.Libraries.FirstOrDefault();
+
+    var months = Model.MonthlyActivity.Select(x => x.Month).ToList();
+    var issued = Model.MonthlyActivity.Select(x => x.Issued).ToList();
+    var returned = Model.MonthlyActivity.Select(x => x.Returned).ToList();
+}
+
+@section Styles {
+    <style>
+        .staff-dashboard {
+            max-width: 1500px;
+            margin: 0 auto;
+            padding-bottom: 30px;
+        }
+
+        /* Page Heading */
+        .dashboard-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 23px;
+        }
+
+            .dashboard-heading h1 {
+                color: #173f35;
+                font-size: 27px;
+                font-weight: 750;
+                margin-bottom: 6px;
+            }
+
+            .dashboard-heading p {
+                color: #78877f;
+                font-size: 13px;
+                margin-bottom: 0;
+            }
+
+        .dashboard-date {
+            background: #ffffff;
+            border: 1px solid #e5ece8;
+            border-radius: 10px;
+            padding: 10px 16px;
+            color: #40534a;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        /* Welcome Banner */
+        .welcome-banner {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(115deg, #173f35, #245747);
+            border-radius: 15px;
+            padding: 27px 30px;
+            margin-bottom: 25px;
+            color: #ffffff;
+            box-shadow: 0 7px 20px rgba(23, 63, 53, 0.12);
+        }
+
+            .welcome-banner h2 {
+                font-size: 22px;
+                font-weight: 700;
+                margin-bottom: 8px;
+                color: #ffffff;
+            }
+
+            .welcome-banner p {
+                font-size: 13px;
+                color: #e1ebe5;
+                margin-bottom: 0;
+                max-width: 700px;
+                line-height: 1.7;
+            }
+
+            .welcome-banner::after {
+                content: "";
+                position: absolute;
+                width: 180px;
+                height: 180px;
+                border: 1px solid rgba(255,255,255,.12);
+                border-radius: 50%;
+                right: 55px;
+                top: -75px;
+            }
+
+            .welcome-banner::before {
+                content: "";
+                position: absolute;
+                width: 120px;
+                height: 120px;
+                border: 1px solid rgba(255,255,255,.12);
+                border-radius: 50%;
+                right: 15px;
+                bottom: -75px;
+            }
+
+        .welcome-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .welcome-library {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 15px;
+            background: rgba(255,255,255,.10);
+            border: 1px solid rgba(255,255,255,.17);
+            border-radius: 9px;
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        /* Section Headings */
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+            .section-heading h3 {
+                color: #173f35;
+                font-size: 17px;
+                font-weight: 700;
+                margin: 0;
+            }
+
+            .section-heading p {
+                color: #87948d;
+                font-size: 11px;
+                margin: 5px 0 0;
+            }
+
+        /* Statistics Cards */
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+
+        .stat-card {
+            background: #ffffff;
+            border: 1px solid #e9eeeb;
+            border-radius: 13px;
+            padding: 20px;
+            min-height: 135px;
+            box-shadow: 0 4px 15px rgba(20, 55, 43, 0.035);
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+
+            .stat-card:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 8px 20px rgba(20, 55, 43, 0.08);
+            }
+
+        .stat-card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            gap: 8px;
+        }
+
+        .stat-card-label {
+            color: #718078;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .stat-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 39px;
+            height: 39px;
+            flex-shrink: 0;
+            border-radius: 10px;
+            font-size: 19px;
+            background: #edf4ef;
+            color: #173f35;
+        }
+
+        .stat-card h3 {
+            color: #173f35;
+            font-size: 27px;
+            font-weight: 750;
+            margin: 0;
+        }
+
+        .stat-card small {
+            color: #91a098;
+            font-size: 11px;
+        }
+
+        /* General Panels */
+        .dashboard-chart-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+
+        .chart-card,
+        .dashboard-panel {
+            background: #ffffff;
+            border: 1px solid #e9eeeb;
+            border-radius: 13px;
+            padding: 20px;
+            min-width: 0;
+            box-shadow: 0 4px 15px rgba(20, 55, 43, 0.035);
+        }
+
+            .chart-card h4 {
+                color: #173f35;
+                font-size: 14px;
+                font-weight: 700;
+                margin-bottom: 5px;
+            }
+
+        .chart-description,
+        .panel-subtitle {
+            color: #87948d;
+            font-size: 11px;
+            margin-bottom: 18px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 290px;
+            width: 100%;
+        }
+
+        /* Copy Availability */
+        .status-row {
+            margin: 19px 0;
+        }
+
+        .status-head {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #59665e;
+            margin-bottom: 8px;
+        }
+
+            .status-head strong {
+                color: #173f35;
+                font-weight: 750;
+            }
+
+        .status-track {
+            height: 9px;
+            background: #edf0ed;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .status-fill {
+            height: 100%;
+            border-radius: 20px;
+            transition: width .4s ease;
+        }
+
+        /* Panel Titles */
+        .panel-title {
+            color: #173f35;
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .panel-heading-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            background: #edf4ef;
+            color: #173f35;
+            margin-right: 7px;
+        }
+
+        /* Quick Actions */
+        .action-link {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            text-decoration: none;
+            padding: 13px;
+            border: 1px solid #e8eee9;
+            border-radius: 11px;
+            color: #173f35;
+            font-size: 12px;
+            font-weight: 650;
+            transition: .2s ease;
+        }
+
+            .action-link:hover {
+                border-color: #c49a58;
+                background: #fbfaf6;
+                color: #173f35;
+                transform: translateX(3px);
+            }
+
+        .action-icon {
+            width: 39px;
+            height: 39px;
+            flex-shrink: 0;
+            border-radius: 10px;
+            background: #edf4ef;
+            color: #173f35;
+            display: grid;
+            place-items: center;
+            font-size: 17px;
+        }
+
+        /* Library Overview */
+        .library-name {
+            font-size: 21px;
+            font-weight: 750;
+            color: #173f35;
+        }
+
+        .library-location {
+            color: #89928d;
+            font-size: 12px;
+        }
+
+        .library-metric {
+            padding: 16px;
+            border-radius: 11px;
+            border: 1px solid #e9eee9;
+            background: #f5f8f5;
+            height: 100%;
+        }
+
+            .library-metric small {
+                color: #77847c;
+                font-size: 11px;
+            }
+
+            .library-metric h3 {
+                font-size: 25px;
+                font-weight: 750;
+                margin: 7px 0 0;
+            }
+
+        /* Recent Activity Table */
+        .activity-table {
+            min-width: 650px;
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+            .activity-table th {
+                background: #f5f7f4;
+                color: #52645a;
+                font-size: 10px;
+                text-transform: uppercase;
+                letter-spacing: .5px;
+                font-weight: 700;
+                border-bottom: 1px solid #e7ece8;
+                padding: 14px 12px;
+                white-space: nowrap;
+            }
+
+            .activity-table td {
+                color: #53645b;
+                font-size: 12px;
+                padding: 14px 12px;
+                vertical-align: middle;
+                border-bottom: 1px solid #edf1ee;
+            }
+
+            .activity-table tbody tr:hover {
+                background: #fafcfb;
+            }
+
+        .status-pill {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 700;
+            display: inline-block;
+            white-space: nowrap;
+        }
+
+        .status-borrowed {
+            background: #fff3dc;
+            color: #98691f;
+        }
+
+        .status-returned {
+            background: #e6f4eb;
+            color: #287448;
+        }
+
+        .status-overdue {
+            background: #fde9e7;
+            color: #b33e36;
+        }
+
+        .history-button {
+            color: #173f35;
+            border-color: #173f35;
+            font-size: 11px;
+            font-weight: 650;
+        }
+
+            .history-button:hover {
+                color: #ffffff;
+                background: #173f35;
+                border-color: #173f35;
+            }
+
+        .empty-state {
+            color: #87948d;
+            text-align: center;
+            padding: 30px 10px;
+        }
+
+        /* Responsive */
+        @@media (max-width: 1100px) {
+            .dashboard-stats {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @@media (max-width: 767px) {
+            .dashboard-chart-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .dashboard-heading h1 {
+                font-size: 23px;
+            }
+
+            .welcome-banner {
+                padding: 23px 20px;
+            }
+
+                .welcome-banner h2 {
+                    font-size: 19px;
+                }
+
+            .chart-container {
+                height: 260px;
+            }
+        }
+
+        @@media (max-width: 480px) {
+            .dashboard-stats {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px;
+            }
+
+            .stat-card {
+                padding: 14px;
+                min-height: 120px;
+            }
+
+                .stat-card h3 {
+                    font-size: 24px;
+                }
+
+            .stat-card-label {
+                font-size: 11px;
+            }
+
+            .stat-icon {
+                width: 34px;
+                height: 34px;
+                font-size: 16px;
+            }
+        }
+    </style>
+}
+
+<div class="staff-dashboard">
+
+    <!-- Page Heading -->
+    <div class="dashboard-heading">
+        <div>
+            <h1>Staff Dashboard</h1>
+            <p>Your library workspace and daily activity overview.</p>
+        </div>
+
+        <div class="dashboard-date">
+            <i class="bi bi-calendar3 me-2"></i>
+            @DateTime.Now.ToString("dd MMMM yyyy")
+        </div>
+    </div>
+
+    <!-- Welcome Banner -->
+    <section class="welcome-banner">
+        <div class="row align-items-center">
+            <div class="col-lg-8 welcome-content">
+                <h2>Welcome to Your Library Workspace</h2>
+                <p>
+                    Welcome to your library workspace. Here's your activity overview.
+                    Manage book operations and monitor your library activities from one place.
+                </p>
+            </div>
+
+            <div class="col-lg-4 text-lg-end mt-3 mt-lg-0 welcome-content">
+                <span class="welcome-library">
+                    <i class="bi bi-building"></i>
+                    @(library?.LibraryName ?? "Assigned Library")
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Statistics -->
+    <section>
+        <div class="section-heading">
+            <div>
+                <h3>My Library Overview</h3>
+                <p>Current statistics for your assigned library.</p>
+            </div>
+        </div>
+
+        <div class="dashboard-stats">
+
+            <div class="stat-card">
+                <div class="stat-card-top">
+                    <span class="stat-card-label">Total Books</span>
+                    <span class="stat-icon"><i class="bi bi-book"></i></span>
+                </div>
+                <h3>@Model.TotalBooks.ToString("N0")</h3>
+                <small>Unique book titles</small>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-top">
+                    <span class="stat-card-label">Total Copies</span>
+                    <span class="stat-icon"><i class="bi bi-collection"></i></span>
+                </div>
+                <h3>@Model.TotalCopies.ToString("N0")</h3>
+                <small>Physical book copies</small>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-top">
+                    <span class="stat-card-label">Available Copies</span>
+                    <span class="stat-icon"><i class="bi bi-check-circle"></i></span>
+                </div>
+                <h3>@Model.AvailableCopies.ToString("N0")</h3>
+                <small>Ready for issuing</small>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-top">
+                    <span class="stat-card-label">Currently Borrowed</span>
+                    <span class="stat-icon"><i class="bi bi-journal-arrow-up"></i></span>
+                </div>
+                <h3>@Model.CurrentlyBorrowed.ToString("N0")</h3>
+                <small>Active issued copies</small>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-top">
+                    <span class="stat-card-label">Returned Books</span>
+                    <span class="stat-icon"><i class="bi bi-arrow-return-left"></i></span>
+                </div>
+                <h3>@Model.ReturnedBooks.ToString("N0")</h3>
+                <small>Completed returns</small>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-top">
+                    <span class="stat-card-label">Maintenance Copies</span>
+                    <span class="stat-icon"><i class="bi bi-tools"></i></span>
+                </div>
+                <h3>@Model.MaintenanceCopies.ToString("N0")</h3>
+                <small>Currently under maintenance</small>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-top">
+                    <span class="stat-card-label">Libraries</span>
+                    <span class="stat-icon"><i class="bi bi-buildings"></i></span>
+                </div>
+                <h3>@Model.TotalLibraries.ToString("N0")</h3>
+                <small>Your assigned library count</small>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-top">
+                    <span class="stat-card-label">Recent Activities</span>
+                    <span class="stat-icon"><i class="bi bi-clock-history"></i></span>
+                </div>
+                <h3>@Model.RecentLoans.Count.ToString("N0")</h3>
+                <small>Latest loan transactions</small>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Analytics -->
+    <section>
+        <div class="section-heading">
+            <div>
+                <h3>Library Analytics</h3>
+                <p>Monitor monthly transactions and physical copy availability.</p>
+            </div>
+        </div>
+
+        <div class="dashboard-chart-grid">
+
+            <!-- Monthly Chart -->
+            <div class="chart-card">
+                <h4>
+                    <i class="bi bi-bar-chart-line me-2"></i>
+                    Monthly Loan Activity
+                </h4>
+
+                <p class="chart-description">
+                    Issued and returned books over the last six months.
+                </p>
+
+                <div class="chart-container">
+                    <canvas id="staffLoanChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Copy Availability -->
+            <div class="dashboard-panel">
+                <h5 class="panel-title">
+                    <i class="bi bi-pie-chart me-2"></i>
+                    Copy Availability
+                </h5>
+
+                <p class="panel-subtitle">
+                    Current physical copy status in your assigned library.
+                </p>
+
+                <div class="status-row">
+                    <div class="status-head">
+                        <span>Available</span>
+                        <strong>@Model.AvailableCopies</strong>
+                    </div>
+                    <div class="status-track">
+                        <div class="status-fill"
+                             style="width:@(Model.TotalCopies == 0 ? 0 : (Model.AvailableCopies * 100.0 / Model.TotalCopies))%;background:#26965c;">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="status-row">
+                    <div class="status-head">
+                        <span>Issued</span>
+                        <strong>@Model.CurrentlyBorrowed</strong>
+                    </div>
+                    <div class="status-track">
+                        <div class="status-fill"
+                             style="width:@(Model.TotalCopies == 0 ? 0 : (Model.CurrentlyBorrowed * 100.0 / Model.TotalCopies))%;background:#c49a58;">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="status-row">
+                    <div class="status-head">
+                        <span>Maintenance</span>
+                        <strong>@Model.MaintenanceCopies</strong>
+                    </div>
+                    <div class="status-track">
+                        <div class="status-fill"
+                             style="width:@(Model.TotalCopies == 0 ? 0 : (Model.MaintenanceCopies * 100.0 / Model.TotalCopies))%;background:#bd7770;">
+                        </div>
+                    </div>
+                </div>
+
+                <hr style="border-color:#edf0ed;margin:23px 0;">
+
+                <div class="d-flex justify-content-between">
+                    <span class="text-muted small">Assigned Library</span>
+                    <strong style="color:#173f35;">
+                        @(library?.LibraryName ?? "—")
+                    </strong>
+                </div>
+
+                <div class="d-flex justify-content-between mt-3">
+                    <span class="text-muted small">Unique Book Titles</span>
+                    <strong style="color:#173f35;">@Model.TotalBooks</strong>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Quick Actions and Library Overview -->
+    <div class="row g-4 mb-4">
+
+        <div class="col-lg-5">
+            <div class="dashboard-panel h-100">
+                <h5 class="panel-title">
+                    <i class="bi bi-lightning-charge me-2"></i>
+                    Quick Actions
+                </h5>
+
+                <p class="panel-subtitle">
+                    Frequently used library operations.
+                </p>
+
+                <div class="d-grid gap-3">
+
+                    <a href="@Url.Action("Issue", "Loans")" class="action-link">
+                        <span class="action-icon">
+                            <i class="bi bi-journal-plus"></i>
+                        </span>
+                        <span>Issue Book</span>
+                        <i class="bi bi-arrow-right ms-auto"></i>
+                    </a>
+
+                    <a href="@Url.Action("Return", "Loans")" class="action-link">
+                        <span class="action-icon">
+                            <i class="bi bi-journal-check"></i>
+                        </span>
+                        <span>Return Book</span>
+                        <i class="bi bi-arrow-right ms-auto"></i>
+                    </a>
+
+                    <a href="@Url.Action("Index", "BookCopies")" class="action-link">
+                        <span class="action-icon">
+                            <i class="bi bi-collection"></i>
+                        </span>
+                        <span>Manage Copies</span>
+                        <i class="bi bi-arrow-right ms-auto"></i>
+                    </a>
+
+                    <a href="@Url.Action("Books", "Staff")" class="action-link">
+                        <span class="action-icon">
+                            <i class="bi bi-book-half"></i>
+                        </span>
+                        <span>Browse Books</span>
+                        <i class="bi bi-arrow-right ms-auto"></i>
+                    </a>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="dashboard-panel h-100">
+                <h5 class="panel-title">
+                    <i class="bi bi-building me-2"></i>
+                    Library Overview
+                </h5>
+
+                <p class="panel-subtitle">
+                    Your assigned library's collection summary.
+                </p>
+
+                @if (library != null)
+                {
+                    <div class="library-name">@library.LibraryName</div>
+
+                    <div class="library-location">
+                        <i class="bi bi-geo-alt me-1"></i>
+                        Your assigned library
+                    </div>
+
+                    <div class="row g-3 mt-2">
+
+                        <div class="col-6">
+                            <div class="library-metric">
+                                <small>Book Titles</small>
+                                <h3 style="color:#173f35;">
+                                    @library.TotalBooks
+                                </h3>
+                            </div>
+                        </div>
+
+                        <div class="col-6">
+                            <div class="library-metric">
+                                <small>Physical Copies</small>
+                                <h3 style="color:#173f35;">
+                                    @library.TotalCopies
+                                </h3>
+                            </div>
+                        </div>
+
+                        <div class="col-6">
+                            <div class="library-metric" style="background:#fff8eb;">
+                                <small>Currently Issued</small>
+                                <h3 style="color:#a77a35;">
+                                    @library.BorrowedBooks
+                                </h3>
+                            </div>
+                        </div>
+
+                        <div class="col-6">
+                            <div class="library-metric" style="background:#edf6ef;">
+                                <small>Returned Loans</small>
+                                <h3 style="color:#347c50;">
+                                    @library.ReturnedBooks
+                                </h3>
+                            </div>
+                        </div>
+
+                    </div>
+                }
+                else
+                {
+                    <div class="empty-state">
+                        Library information is not available.
+                    </div>
+                }
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Recent Loan Activity -->
+    <section class="dashboard-panel">
+
+        <div class="section-heading">
+            <div>
+                <h3>
+                    <i class="bi bi-clock-history me-2"></i>
+                    Recent Loan Activity
+                </h3>
+                <p>Latest book transactions in your assigned library.</p>
+            </div>
+
+            <a href="@Url.Action("History", "Staff")"
+               class="btn btn-sm btn-outline-success history-button">
+                View History
+                <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+
+        @if (Model.RecentLoans.Any())
+        {
+            <div class="table-responsive">
+                <table class="activity-table">
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Book</th>
+                            <th>Copy Code</th>
+                            <th>Issue Date</th>
+                            <th>Due Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var loan in Model.RecentLoans)
+                        {
+                            var statusClass = loan.Status == "Returned"
+                                ? "status-returned"
+                                : loan.Status == "Overdue"
+                                    ? "status-overdue"
+                                    : "status-borrowed";
+
+                            <tr>
+                                <td class="fw-semibold">@loan.StudentName</td>
+                                <td>@loan.BookTitle</td>
+                                <td>@loan.CopyCode</td>
+                                <td>@loan.IssueDate.ToString("dd MMM yyyy")</td>
+                                <td>@loan.DueDate.ToString("dd MMM yyyy")</td>
+                                <td>
+                                    <span class="status-pill @statusClass">
+                                        @loan.Status
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="empty-state">
+                <i class="bi bi-journal-text fs-2 d-block mb-2"></i>
+                No loan activity available yet.
+            </div>
+        }
+
+    </section>
+
+</div>
+
+@section Scripts {
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const canvas = document.getElementById("staffLoanChart");
+
+            if (!canvas) {
+                return;
+            }
+
+            const ChartLib = Reflect.get(window, "Chart");
+
+            if (typeof ChartLib !== "function") {
+                console.error("Chart.js could not be loaded.");
+                return;
+            }
+
+            const labels = @Html.Raw(JsonSerializer.Serialize(months));
+            const issuedData = @Html.Raw(JsonSerializer.Serialize(issued));
+            const returnedData = @Html.Raw(JsonSerializer.Serialize(returned));
+
+            new ChartLib(canvas, {
+
+                type: "bar",
+
+                data: {
+                    labels: labels,
+
+                    datasets: [
+                        {
+                            label: "Issued",
+                            data: issuedData,
+                            backgroundColor: "#173f35",
+                            borderRadius: 5,
+                            maxBarThickness: 30
+                        },
+                        {
+                            label: "Returned",
+                            data: returnedData,
+                            backgroundColor: "#a17b43",
+                            borderRadius: 5,
+                            maxBarThickness: 30
+                        }
+                    ]
+                },
+
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+
+                    interaction: {
+                        intersect: false,
+                        mode: "index"
+                    },
+
+                    plugins: {
+                        legend: {
+                            position: "bottom",
+                            labels: {
+                                usePointStyle: true,
+                                boxWidth: 8,
+                                padding: 18,
+                                font: {
+                                    size: 11
+                                }
+                            }
+                        },
+
+                        tooltip: {
+                            backgroundColor: "#173f35",
+                            padding: 12
+                        }
+                    },
+
+                    scales: {
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                color: "#718078",
+                                font: {
+                                    size: 10
+                                }
+                            }
+                        },
+
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                precision: 0,
+                                color: "#718078"
+                            },
+                            grid: {
+                                color: "#edf1ee"
+                            }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+}
