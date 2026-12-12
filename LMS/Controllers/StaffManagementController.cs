@@ -1,4 +1,4 @@
-﻿using BLL.AdminManagement;
+using BLL.AdminManagement;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Model.ViewModels;
@@ -10,9 +10,9 @@ namespace LMS.Controllers
     [Route("Admin/Staff")]
     public class StaffManagementController : Controller
     {
-        private readonly IStaffManagementService _service;
+        private readonly StaffManagementService _service;
 
-        public StaffManagementController(IStaffManagementService service)
+        public StaffManagementController(StaffManagementService service)
         {
             _service = service;
         }

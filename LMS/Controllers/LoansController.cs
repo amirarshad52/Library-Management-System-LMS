@@ -1,4 +1,4 @@
-﻿
+
 using BLL.Loans;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -10,9 +10,9 @@ namespace LMS.Controllers
     [Authorize(Roles = "LibraryManager,Staff")]
     public class LoansController : Controller
     {
-        private readonly ILoanService _service;
+        private readonly LoanService _service;
 
-        public LoansController(ILoanService service)
+        public LoansController(LoanService service)
         {
             _service = service;
         }

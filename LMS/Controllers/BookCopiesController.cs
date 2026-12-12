@@ -1,4 +1,4 @@
-﻿using BLL.BookCopies;
+using BLL.BookCopies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Model.ViewModels;
@@ -9,9 +9,9 @@ namespace LMS.Controllers
     [Authorize(Roles = "LibraryManager,Staff")]
     public class BookCopiesController : Controller
     {
-        private readonly IBookCopyService _bookCopyService;
+        private readonly BookCopyService _bookCopyService;
 
-        public BookCopiesController(IBookCopyService bookCopyService)
+        public BookCopiesController(BookCopyService bookCopyService)
         {
             _bookCopyService = bookCopyService;
         }

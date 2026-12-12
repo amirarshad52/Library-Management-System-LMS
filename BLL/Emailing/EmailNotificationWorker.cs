@@ -1,4 +1,5 @@
-﻿using DAL.DB;
+using DAL.Queries;
+using DAL.DB;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -61,13 +62,10 @@ public class EmailNotificationWorker : BackgroundService
             .GetRequiredService<LmsDbContext>();
 
         var emailService = scope.ServiceProvider
-            .GetRequiredService<IEmailService>();
+            .GetRequiredService<EmailService>();
 
-        var notifications = await db.EmailNotifications
-            .Where(x => x.Status == "Pending")
-            .OrderBy(x => x.CreatedAt)
-            .Take(10)
-            .ToListAsync(cancellationToken);
+        var queries = new EmailNotificationQueries(db);
+        var notifications = await queries.GetPendingAsync(cancellationToken);
 
         foreach (var notification in notifications)
         {
@@ -107,7 +105,7 @@ public class EmailNotificationWorker : BackgroundService
                     notification.ErrorMessage =
                         "Unknown notification type.";
 
-                    await db.SaveChangesAsync(cancellationToken);
+                    await queries.SaveChangesAsync(cancellationToken);
                     continue;
                 }
 
@@ -121,7 +119,7 @@ public class EmailNotificationWorker : BackgroundService
                 notification.SentAt = DateTime.UtcNow;
                 notification.ErrorMessage = null;
 
-                await db.SaveChangesAsync(cancellationToken);
+                await queries.SaveChangesAsync(cancellationToken);
 
                 _logger.LogInformation(
                     "Notification {NotificationId} sent successfully.",
@@ -140,7 +138,7 @@ public class EmailNotificationWorker : BackgroundService
                         ? ex.Message[..2000]
                         : ex.Message;
 
-                await db.SaveChangesAsync(cancellationToken);
+                await queries.SaveChangesAsync(cancellationToken);
 
                 _logger.LogError(
                     ex,

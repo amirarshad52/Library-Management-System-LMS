@@ -1,62 +1,25 @@
-﻿using DAL.DB;
+using DAL.DB;
 using Microsoft.EntityFrameworkCore;
 using Model.ViewModels;
 
+using DAL.Queries;
 namespace BLL.AccountProfile
 {
-    public class AccountProfileService : IAccountProfileService
+    public class AccountProfileService
     {
-        private readonly LmsDbContext _context;
-
+        private readonly AccountProfileQueries _queries;
         public AccountProfileService(LmsDbContext context)
         {
-            _context = context;
+            _queries = new AccountProfileQueries(context);
         }
 
-        public async Task<AdminProfileViewModel?> GetAdminProfileAsync(
+        public Task<AdminProfileViewModel?> GetAdminProfileAsync(
             int userId)
-        {
-            var profileQuery =
-                from account in _context.UserAccounts.AsNoTracking()
-                where account.UserId == userId
-                    && account.Role == "Admin"
-                    && account.IsMainAdmin
-                select new AdminProfileViewModel
-                {
-                    UserId = account.UserId,
-                    FullName = account.FullName,
-                    Email = account.Email,
-                    Role = account.Role,
-                    CreatedAt = account.CreatedAt,
-                    IsActive = account.IsActive,
-                    IsGoogleLinked =
-                        !string.IsNullOrWhiteSpace(account.GoogleSubject)
-                };
+            => _queries.GetAdminProfileAsync(userId);
 
-            return await profileQuery.FirstOrDefaultAsync();
-        }
-
-        public async Task<AdminProfileViewModel?> GetRoleProfileAsync(
+        public Task<AdminProfileViewModel?> GetRoleProfileAsync(
             int userId,
             string role)
-        {
-            var profileQuery =
-                from account in _context.UserAccounts.AsNoTracking()
-                where account.UserId == userId
-                    && account.Role == role
-                select new AdminProfileViewModel
-                {
-                    UserId = account.UserId,
-                    FullName = account.FullName,
-                    Email = account.Email,
-                    Role = account.Role,
-                    CreatedAt = account.CreatedAt,
-                    IsActive = account.IsActive,
-                    IsGoogleLinked =
-                        !string.IsNullOrWhiteSpace(account.GoogleSubject)
-                };
-
-            return await profileQuery.FirstOrDefaultAsync();
-        }
+            => _queries.GetRoleProfileAsync(userId, role);
     }
 }

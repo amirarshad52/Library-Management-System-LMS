@@ -1,4 +1,4 @@
-﻿using BLL.Dashboard;
+using BLL.Dashboard;
 using BLL.Books;
 using BLL.Loans;
 using BLL.AccountProfile;
@@ -11,16 +11,16 @@ namespace LMS.Controllers
     [Authorize(Roles = "Staff")]
     public class StaffController : Controller
     {
-        private readonly IDashboardService _dashboardService;
-        private readonly IBookService _bookService;
-        private readonly ILoanService _loanService;
-        private readonly IAccountProfileService _profileService;
+        private readonly DashboardService _dashboardService;
+        private readonly BookService _bookService;
+        private readonly LoanService _loanService;
+        private readonly AccountProfileService _profileService;
 
         public StaffController(
-            IDashboardService dashboardService,
-            IBookService bookService,
-            ILoanService loanService,
-            IAccountProfileService profileService)
+            DashboardService dashboardService,
+            BookService bookService,
+            LoanService loanService,
+            AccountProfileService profileService)
         {
             _dashboardService = dashboardService;
             _bookService = bookService;

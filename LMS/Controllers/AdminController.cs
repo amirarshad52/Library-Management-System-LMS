@@ -1,4 +1,4 @@
-﻿using BLL.Dashboard;
+using BLL.Dashboard;
 using BLL.AdminManagement;
 using BLL.Reports;
 using BLL.AccountProfile;
@@ -12,16 +12,16 @@ namespace LMS.Controllers
     [Authorize(Roles = "Admin")]
     public class AdminController : Controller
     {
-        private readonly IDashboardService _dashboardService;
-        private readonly IAdminManagementService _adminManagementService;
-        private readonly IReportsService _reportsService;
-        private readonly IAccountProfileService _accountProfileService;
+        private readonly DashboardService _dashboardService;
+        private readonly AdminManagementService _adminManagementService;
+        private readonly ReportsService _reportsService;
+        private readonly AccountProfileService _accountProfileService;
 
         public AdminController(
-            IDashboardService dashboardService,
-            IAdminManagementService adminManagementService,
-            IReportsService reportsService,
-            IAccountProfileService accountProfileService)
+            DashboardService dashboardService,
+            AdminManagementService adminManagementService,
+            ReportsService reportsService,
+            AccountProfileService accountProfileService)
         {
             _dashboardService = dashboardService;
             _adminManagementService = adminManagementService;

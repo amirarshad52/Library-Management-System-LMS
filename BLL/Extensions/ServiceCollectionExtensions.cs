@@ -1,4 +1,4 @@
-﻿
+
 using BLL.AdminManagement;
 using BLL.Authentication;
 using BLL.Books;
@@ -23,44 +23,30 @@ namespace BLL.Extensions
         {
             services.AddDataAccess(configuration);
 
-            services.AddScoped<
-                IAuthenticationService,
-                AuthenticationService>();
+            services.AddScoped<AuthenticationService>();
 
-            services.AddScoped<
-                IDashboardService,
-                DashboardService>();
+            services.AddScoped<DashboardService>();
 
-            services.AddScoped<
-                IBookService,
-                BookService>();
+            services.AddScoped<BookService>();
 
-            services.AddScoped<
-                IBookCopyService,
-                BookCopyService>();
+            services.AddScoped<BookCopyService>();
 
             // System Admin management of Library Managers
-            services.AddScoped<
-                IAdminManagementService,
-                AdminManagementService>();
+            services.AddScoped<AdminManagementService>();
 
             // System Admin management of Staff
-            services.AddScoped<
-                IStaffManagementService,
-                StaffManagementService>();
+            services.AddScoped<StaffManagementService>();
 
-            services.AddScoped<ILibraryStaffManagementService, LibraryStaffManagementService>();
+            services.AddScoped<LibraryStaffManagementService>();
 
-            services.AddScoped<ILoanService, LoanService>();
+            services.AddScoped<LoanService>();
 
-            services.AddScoped<IChatService, ChatService>();
+            services.AddScoped<ChatService>();
 
-            services.AddScoped<IReportsService, ReportsService>();
-            services.AddScoped<IStudentPortalService, StudentPortalService>();
+            services.AddScoped<ReportsService>();
+            services.AddScoped<StudentPortalService>();
 
-            services.AddScoped<
-                IAccountProfileService,
-                AccountProfileService>();
+            services.AddScoped<AccountProfileService>();
 
             return services;
         }

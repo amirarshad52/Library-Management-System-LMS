@@ -1,4 +1,4 @@
-﻿
+
 using BLL.AdminManagement;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -11,10 +11,10 @@ namespace LMS.Controllers
     [Route("Admin/LibraryManagers")]
     public class AdminManagementController : Controller
     {
-        private readonly IAdminManagementService _service;
+        private readonly AdminManagementService _service;
 
         public AdminManagementController(
-            IAdminManagementService service)
+            AdminManagementService service)
         {
             _service = service;
         }

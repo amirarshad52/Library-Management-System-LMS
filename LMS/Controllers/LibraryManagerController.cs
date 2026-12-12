@@ -1,4 +1,4 @@
-﻿using BLL.AccountProfile;
+using BLL.AccountProfile;
 using BLL.AdminManagement;
 using BLL.Books;
 using BLL.Dashboard;
@@ -13,20 +13,20 @@ namespace LMS.Controllers
     [Authorize(Roles = "LibraryManager")]
     public class LibraryManagerController : Controller
     {
-        private readonly IDashboardService _dashboardService;
-        private readonly IBookService _bookService;
-        private readonly ILoanService _loanService;
-        private readonly IReportsService _reportsService;
-        private readonly IAccountProfileService _accountProfileService;
-        private readonly ILibraryStaffManagementService _libraryStaffManagementService;
+        private readonly DashboardService _dashboardService;
+        private readonly BookService _bookService;
+        private readonly LoanService _loanService;
+        private readonly ReportsService _reportsService;
+        private readonly AccountProfileService _accountProfileService;
+        private readonly LibraryStaffManagementService _libraryStaffManagementService;
 
         public LibraryManagerController(
-            IDashboardService dashboardService,
-            IBookService bookService,
-            ILoanService loanService,
-            IReportsService reportsService,
-            IAccountProfileService accountProfileService,
-            ILibraryStaffManagementService libraryStaffManagementService)
+            DashboardService dashboardService,
+            BookService bookService,
+            LoanService loanService,
+            ReportsService reportsService,
+            AccountProfileService accountProfileService,
+            LibraryStaffManagementService libraryStaffManagementService)
         {
             _dashboardService = dashboardService;
             _bookService = bookService;

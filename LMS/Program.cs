@@ -1,3 +1,4 @@
+using DAL.Queries;
 
 using BLL.Extensions;
 using BLL.Emailing;
@@ -17,7 +18,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
 
 builder.Services.AddBusinessLogic(builder.Configuration);
-builder.Services.AddScoped<IEmailService, EmailService>();
+builder.Services.AddScoped<EmailService>();
 
 builder.Services.AddHostedService<EmailNotificationWorker>();
 
@@ -66,10 +67,8 @@ builder.Services
                         var db = context.HttpContext.RequestServices
                             .GetRequiredService<LmsDbContext>();
 
-                        var account = await db.UserAccounts
-                            .AsNoTracking()
-                            .SingleOrDefaultAsync(
-                                x => x.UserId == userId);
+                        var queries = new SessionQueries(db);
+                        var account = await queries.GetAccountAsync(userId);
 
                         if (account == null || !account.IsActive)
                         {
@@ -88,10 +87,7 @@ builder.Services
                                 principal.FindFirst("SessionVersion")?.Value;
 
                             var currentSessionVersion =
-                                await db.UserAccountAuditLogs
-                                    .Where(x => x.TargetUserId == userId)
-                                    .Select(x => (int?)x.AuditId)
-                                    .MaxAsync() ?? 0;
+                                await queries.GetSessionVersionAsync(userId);
 
                             valid =
                                 string.Equals(
@@ -115,11 +111,7 @@ builder.Services
                             if (valid && account.Role == "Staff")
                             {
                                 var currentLibraryId =
-                                    await db.StaffProfiles
-                                        .AsNoTracking()
-                                        .Where(x => x.UserId == userId)
-                                        .Select(x => (int?)x.LibraryId)
-                                        .SingleOrDefaultAsync();
+                                    await queries.GetStaffProfilesLibraryIdAsync(userId);
 
                                 var cookieLibraryId =
                                     principal.FindFirst("LibraryId")?.Value;
@@ -138,11 +130,7 @@ builder.Services
                                 account.Role == "LibraryManager")
                             {
                                 var currentLibraryId =
-                                    await db.AdminProfiles
-                                        .AsNoTracking()
-                                        .Where(x => x.UserId == userId)
-                                        .Select(x => x.LibraryId)
-                                        .SingleOrDefaultAsync();
+                                    await queries.GetAdminProfilesLibraryIdAsync(userId);
 
                                 var cookieLibraryId =
                                     principal.FindFirst("LibraryId")?.Value;

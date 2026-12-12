@@ -1,4 +1,4 @@
-﻿using BLL.Chat;
+using BLL.Chat;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Model.ViewModels;
@@ -9,9 +9,9 @@ namespace LMS.Controllers
     [Authorize(Roles = "Admin,LibraryManager,Staff")]
     public class ChatController : Controller
     {
-        private readonly IChatService _chatService;
+        private readonly ChatService _chatService;
 
-        public ChatController(IChatService chatService)
+        public ChatController(ChatService chatService)
         {
             _chatService = chatService;
         }

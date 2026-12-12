@@ -1,4 +1,4 @@
-﻿
+
 using BLL.Books;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
@@ -11,7 +11,7 @@ namespace LMS.Controllers
 {
     public class BooksController : Controller
     {
-        private readonly IBookService _bookService;
+        private readonly BookService _bookService;
         private readonly IWebHostEnvironment _environment;
         private readonly ILogger<BooksController> _logger;
 
@@ -23,7 +23,7 @@ namespace LMS.Controllers
         };
 
         public BooksController(
-            IBookService bookService,
+            BookService bookService,
             IWebHostEnvironment environment,
             ILogger<BooksController> logger)
         {

@@ -1,4 +1,5 @@
-﻿
+using DAL.Queries;
+
 using DAL.DB;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -11,11 +12,11 @@ namespace LMS.Controllers
     [Authorize(Roles = "Student")]
     public class StudentController : Controller
     {
-        private readonly LmsDbContext _db;
+        private readonly StudentControllerQueries _queries;
 
         public StudentController(LmsDbContext db)
         {
-            _db = db;
+            _queries = new StudentControllerQueries(db);
         }
 
         // ==========================================
@@ -30,22 +31,12 @@ namespace LMS.Controllers
                 return Forbid();
             }
 
-            var student = await _db.StudentProfiles
-                .AsNoTracking()
-                .SingleOrDefaultAsync(x => x.UserId == userId);
+            var student = await _queries.GetStudentAsync(userId);
 
             if (student == null)
                 return Forbid();
 
-            var loans = await _db.Loans
-                .AsNoTracking()
-                .Where(x => x.StudentId == student.StudentId)
-                .Include(x => x.Copy)
-                    .ThenInclude(x => x.Book)
-                .Include(x => x.Copy)
-                    .ThenInclude(x => x.Library)
-                .OrderByDescending(x => x.IssueDate)
-                .ToListAsync();
+            var loans = await _queries.GetLoansAsync(student.StudentId);
 
             var today = DateOnly.FromDateTime(DateTime.Today);
 
@@ -91,34 +82,8 @@ namespace LMS.Controllers
         // ==========================================
         public async Task<IActionResult> Books(string? search)
         {
-            var booksQuery = _db.Books
-                .AsNoTracking()
-                .AsQueryable();
-
-            if (!string.IsNullOrWhiteSpace(search))
-            {
-                search = search.Trim();
-
-                booksQuery = booksQuery.Where(b =>
-                    b.Title.Contains(search) ||
-                    b.Author.Contains(search) ||
-                    (b.Isbn != null && b.Isbn.Contains(search)));
-            }
-
-            var books = await booksQuery
-                .OrderBy(b => b.Title)
-                .Select(b => new BookListItemViewModel
-                {
-                    BookId = b.BookId,
-                    Title = b.Title,
-                    Author = b.Author,
-                    CoverImagePath = b.CoverImagePath,
-
-                    AvailableCopies = _db.BookCopies.Count(c =>
-                        c.BookId == b.BookId &&
-                        c.Status == "Available")
-                })
-                .ToListAsync();
+            if (!string.IsNullOrWhiteSpace(search)) search = search.Trim();
+            var books = await _queries.GetBooksAsync(search);
 
             ViewBag.Search = search;
 
@@ -130,11 +95,7 @@ namespace LMS.Controllers
         // ==========================================
         public async Task<IActionResult> Details(int id)
         {
-            var book = await _db.Books
-                .AsNoTracking()
-                .Include(b => b.BookCopies)
-                    .ThenInclude(c => c.Library)
-                .SingleOrDefaultAsync(b => b.BookId == id);
+            var book = await _queries.GetBookAsync(id);
 
             if (book == null)
                 return NotFound();
@@ -162,38 +123,12 @@ namespace LMS.Controllers
                 return Forbid();
             }
 
-            var student = await _db.StudentProfiles
-                .AsNoTracking()
-                .SingleOrDefaultAsync(x => x.UserId == userId);
+            var student = await _queries.GetStudentAsync(userId);
 
             if (student == null)
                 return Forbid();
 
-            var borrowedBooks = await _db.Loans
-                .AsNoTracking()
-                .Where(x =>
-                    x.StudentId == student.StudentId &&
-                    x.ReturnDate == null)
-                .Include(x => x.Copy)
-                    .ThenInclude(x => x.Book)
-                .Include(x => x.Copy)
-                    .ThenInclude(x => x.Library)
-                .OrderByDescending(x => x.IssueDate)
-                .Select(x => new StudentLoanItemViewModel
-                {
-                    LoanId = x.LoanId,
-                    BookTitle = x.Copy.Book.Title,
-                    CopyCode = x.Copy.CopyCode,
-                    LibraryName = x.Copy.Library.LibraryName,
-                    IssueDate = x.IssueDate,
-                    DueDate = x.DueDate,
-                    ReturnDate = x.ReturnDate,
-                    Status = x.DueDate <
-                        DateOnly.FromDateTime(DateTime.Today)
-                            ? "Overdue"
-                            : "Active"
-                })
-                .ToListAsync();
+            var borrowedBooks = await _queries.GetBorrowedBooksAsync(student.StudentId);
 
             return View(borrowedBooks);
         }
@@ -210,39 +145,12 @@ namespace LMS.Controllers
                 return Forbid();
             }
 
-            var student = await _db.StudentProfiles
-                .AsNoTracking()
-                .SingleOrDefaultAsync(x => x.UserId == userId);
+            var student = await _queries.GetStudentAsync(userId);
 
             if (student == null)
                 return Forbid();
 
-            var history = await _db.Loans
-                .AsNoTracking()
-                .Where(x => x.StudentId == student.StudentId)
-                .Include(x => x.Copy)
-                    .ThenInclude(x => x.Book)
-                .Include(x => x.Copy)
-                    .ThenInclude(x => x.Library)
-                .OrderByDescending(x => x.IssueDate)
-                .Select(x => new StudentLoanItemViewModel
-                {
-                    LoanId = x.LoanId,
-                    BookTitle = x.Copy.Book.Title,
-                    CopyCode = x.Copy.CopyCode,
-                    LibraryName = x.Copy.Library.LibraryName,
-                    IssueDate = x.IssueDate,
-                    DueDate = x.DueDate,
-                    ReturnDate = x.ReturnDate,
-
-                    Status = x.ReturnDate != null
-                        ? "Returned"
-                        : x.DueDate <
-                            DateOnly.FromDateTime(DateTime.Today)
-                                ? "Overdue"
-                                : "Active"
-                })
-                .ToListAsync();
+            var history = await _queries.GetHistoryAsync(student.StudentId);
 
             return View(history);
         }
@@ -258,23 +166,7 @@ namespace LMS.Controllers
                 return Forbid();
             }
 
-            var profile = await _db.UserAccounts
-                .AsNoTracking()
-                .Where(x =>
-                    x.UserId == userId &&
-                    x.Role == "Student")
-                .Select(x => new AdminProfileViewModel
-                {
-                    UserId = x.UserId,
-                    FullName = x.FullName,
-                    Email = x.Email,
-                    Role = x.Role,
-                    CreatedAt = x.CreatedAt,
-                    IsActive = x.IsActive,
-                    IsGoogleLinked =
-                        !string.IsNullOrWhiteSpace(x.GoogleSubject)
-                })
-                .SingleOrDefaultAsync();
+            var profile = await _queries.GetProfileAsync(userId);
 
             if (profile == null)
             {
